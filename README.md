@@ -22,6 +22,8 @@ Gemma 4 E4B를 연결한 Luanti 5.18.1 실제 게임 화면입니다([출처와 
    ollama pull gemma4:e4b
    ```
 
+   여러 명이 동시에 말하는 게임 서버라면 [llama.cpp로 직접 켜기](#llamacpp로-직접-켜기)를 보세요.
+
 2. **모듈 켜기** — 이 저장소를 받아 그 폴더에서 실행합니다. 따로 설치할 패키지는 없습니다.
 
    ```sh
@@ -386,6 +388,28 @@ model.complete([("system", "짧게 답하세요."), ("user", "안녕")])   # 답
 
 요청 형식과 헤더, 키 처리, 오류 처리는 [가짜 서버 시험](tests/test_model.py)으로 확인합니다.
 
+### llama.cpp로 직접 켜기
+
+Ollama 대신 [llama.cpp](https://github.com/ggml-org/llama.cpp)를 써도 됩니다. 이 모듈도 주로 llama.cpp로 시험합니다.
+
+| | Ollama | llama.cpp |
+|---|---|---|
+| 알맞은 때 | 처음 시작할 때, 혼자 만들 때 | 여러 명이 동시에 말하는 게임 서버, 게임에 AI를 함께 넣어 배포할 때 |
+| 모델 | 말을 걸면 불러오고, 5분 쉬면 내립니다 | 켤 때 불러오고 끌 때까지 그대로 둡니다 |
+| 동시에 대답 | 설정에 따라 다릅니다 | `-np`로 직접 정합니다 |
+
+1. 설치합니다. Windows는 `winget install ggml.llamacpp`, macOS와 Linux는 `brew install llama.cpp`입니다. [실행 파일](https://github.com/ggml-org/llama.cpp/releases)만 받아도 됩니다.
+2. 모델 서버를 켭니다. 처음 한 번은 모델 4.6GB를 받습니다.
+
+   ```sh
+   llama-server -hf ggml-org/gemma-4-E4B-it-GGUF:Q4_0 --no-mmproj -np 4 -c 12288 --port 8080
+   ```
+
+   이미 받은 GGUF 파일이 있으면 `-hf …` 대신 `-m 파일.gguf`를 씁니다. `-np 4`는 네 명까지 동시에 대답한다는 뜻이고, `-c`는 한 명에 3,072씩 늘립니다. `--no-mmproj`는 쓰지 않는 그림·소리 기능을 뺍니다.
+3. 프로젝트 파일의 `model`에서 `port`를 `8080`으로 바꾸고 모듈을 켭니다. 이름은 아무거나 적어도 됩니다. Studio는 켜져 있는 llama.cpp를 스스로 찾습니다.
+
+게임과 함께 배포하려면 `llama-server`, 모델 파일, `game_ai`, 프로젝트 파일을 같이 넣고 게임 서버가 시작할 때 둘을 켭니다. llama.cpp는 MIT, Gemma 4는 Apache-2.0이므로 각각의 라이선스 파일도 함께 넣으세요.
+
 ## 기능별 파일
 
 | 기능 | 시작할 파일 |
@@ -498,6 +522,8 @@ Real footage from Luanti 5.18.1 with Gemma 4 E4B ([credits and terms](docs/image
    ```sh
    ollama pull gemma4:e4b
    ```
+
+   For a game server where several players talk at once, see [Running llama.cpp yourself](#running-llamacpp-yourself).
 
 2. **Start the module**: download this repository and run this in its folder. There are no packages to install.
 
@@ -862,6 +888,28 @@ model.complete([("system", "Answer briefly."), ("user", "Hello")])   # the answe
 - Chat bot example: `python examples/chatbot/chat.py --lang en --preset ollama --model gemma3:4b`, or `--url ADDRESS --model NAME --key-env VARIABLE`, plus `--no-think`.
 
 Request format, headers, key handling and errors are covered by [tests against a fake server](tests/test_model.py).
+
+#### Running llama.cpp yourself
+
+You can use [llama.cpp](https://github.com/ggml-org/llama.cpp) in place of Ollama. This module is mostly tested with it.
+
+| | Ollama | llama.cpp |
+|---|---|---|
+| Suits | Getting started, working alone | Game servers where several players talk at once, and shipping the AI with your game |
+| The model | Loads at the first line and unloads after five quiet minutes | Loads at the start and stays until you stop it |
+| Answers at once | Depends on its settings | You choose, with `-np` |
+
+1. Install it: `winget install ggml.llamacpp` on Windows, `brew install llama.cpp` on macOS and Linux, or just download the [program files](https://github.com/ggml-org/llama.cpp/releases).
+2. Start the model server. The first time, it downloads the 4.6 GB model.
+
+   ```sh
+   llama-server -hf ggml-org/gemma-4-E4B-it-GGUF:Q4_0 --no-mmproj -np 4 -c 12288 --port 8080
+   ```
+
+   If you already have a GGUF file, use `-m file.gguf` instead of `-hf …`. `-np 4` answers up to four players at once; give `-c` 3,072 for each. `--no-mmproj` leaves out the picture and sound features, which are not used.
+3. Under `model` in the project file, change `port` to `8080` and start the module. Any name will do. Studio finds a running llama.cpp by itself.
+
+To ship it with your game, include `llama-server`, the model file, `game_ai` and the project file, and start both programs with your game server. llama.cpp is under MIT and Gemma 4 under Apache-2.0, so include their license files too.
 
 ### Files by feature
 

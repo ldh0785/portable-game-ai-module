@@ -115,12 +115,12 @@ What players tell the characters is kept in `my-game.sqlite3` next to the file. 
 |---|---|
 | Studio says it could not start | Restart the computer and open it again. If that does not help, send us the log file named on the screen |
 | Studio opens in your web browser | You can use it as it is. With Microsoft Edge WebView2 installed, it opens in its own window |
-| No AI model is found | Start Ollama. The page changes by itself once it is found |
+| No AI model is found | Start Ollama. The page changes by itself once it is found. A running [llama.cpp](../README.md#running-llamacpp-yourself) works too |
 | The character only says **When they do not know** | Look at the AI status at the top. If it is connected, write the answer under **What they know** |
 | Nothing shows up when you speak in the game | Is Studio open? Are the game and Studio on the same computer? Is the number in the address (18770) the same as in the code on the page? |
 | `No character is called …` | The game sent a different name. Use one of the names listed |
 | The answer is empty | The same player spoke again before the answer came. Just do not show empty lines |
-| Only the first answer is slow | The model is being loaded. It is faster from then on |
+| Only the first answer is slow | The model is being loaded. Once **Getting ready to talk** at the top is gone, answers come faster |
 | The way of speaking drifts | Write the tone and favourite words under **Personality and way of speaking** |
 
 ## Opening your game to many players

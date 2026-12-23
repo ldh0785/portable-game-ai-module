@@ -168,6 +168,11 @@ class ChatModel:
         for system in ("", "You are a character in a game. " * 60):
             patient._send(*patient._request([("system", system)] * bool(system) + [("user", "Hello there!")]))
 
+    @property
+    def loading(self):
+        """load_later() is still at work."""
+        return (self.url, self.model) in _loads
+
     def load_later(self):
         """Start load() in the background, once at a time."""
         key = self.url, self.model
