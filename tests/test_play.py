@@ -12,6 +12,7 @@ from urllib.parse import urlencode
 from game_ai import play
 from game_ai.memory import _offers
 from game_ai.play import make_server
+from game_ai.project import validate
 
 
 def project(**extra):
@@ -25,6 +26,13 @@ def project(**extra):
 def serving(server):
     threading.Thread(target=server.serve_forever, daemon=True).start()
     return server
+
+
+class ExampleTest(unittest.TestCase):
+    def test_project_files_in_the_readme(self):
+        for path in (Path(__file__).parents[1] / "examples" / "npc").glob("*.json"):
+            with self.subTest(path.name):
+                self.assertEqual(len(validate(json.loads(path.read_text(encoding="utf8")))["npcs"]), 2)
 
 
 class BodyTest(unittest.TestCase):

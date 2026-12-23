@@ -2,66 +2,58 @@
 
 **[한국어](#portable-game-ai) · [English](#english)** · 현재 버전 / Version **v0.12.0 (베타 후보 / beta candidate)** · [변경 기록 / Changelog](CHANGELOG.md)
 
-챗봇, 대화형 NPC, 동료, 자율 플레이어, 상인 같은 AI 기능을 어느 게임이나 서비스에도 붙일 수 있습니다.
+게임 속 NPC가 플레이어와 대화하고, 들은 말을 기억하고, 제 성격대로 말하게 해 주는 모듈입니다. 챗봇, 동료, 자율 플레이어, 상인에도 쓸 수 있습니다.
 
-| | 하는 일 | 받는 곳 |
-|---|---|---|
-| **모듈 `game_ai`** | 게임 안에서 대답하고 기억합니다. Python 3.10 이상 표준 라이브러리만 쓰며, 모델 없이도 예제와 시험이 돌아갑니다 | 이 저장소, 무료(Apache-2.0) |
-| **Portable AI Studio** | NPC를 만들고 시험하고 게임에 붙이는 Windows 프로그램입니다. 코드를 몰라도 됩니다 | 별도 판매, 출시 준비 중 |
+- **무료(Apache-2.0)**, Python 3.10 이상 표준 라이브러리만 사용합니다. 어떤 게임이나 서비스에도 붙일 수 있습니다.
+- 내 컴퓨터의 로컬 AI를 쓰고, 원하면 [온라인 API](#모델-연결)도 연결합니다. 모델 없이도 예제와 시험이 돌아갑니다.
+- 화면에서 편하게 만들고 싶다면 별도로 판매할 Windows 프로그램 **[Portable AI Studio](#portable-ai-studio-별도-제품)** 가 있습니다. 이 저장소에는 들어 있지 않으며, 없어도 모듈을 모두 쓸 수 있습니다.
 
-Studio에서 만든 NPC는 모듈만으로 돌아가므로, 완성한 게임에는 Studio가 필요 없습니다. Studio 없이 [코드에서 바로](#코드에서-직접-쓰기) 만들 수도 있습니다.
+![한국어로 상점 주인과 대화하고 횃불을 산 뒤, 서버를 껐다 켜도 고향을 기억하는 실제 게임 화면](docs/images/luanti_shop_ko.gif)
 
-**[3분 만에 시작하기](#3분-만에-시작하기) · [기억하는 NPC 붙이기](#기억하는-npc-붙이기) · [구조 도식](#구조) · [실제 작동 예제](#실제-작동-예제) · [성격별 대화](#성격별-대화--실제-로컬-모델) · [모델 연결](#모델-연결) · [게임별 인벤토리·거래 연결](docs/TRADE_KO.md) · [한국어 이식 가이드](docs/PORTING_KO.md) · [요청 형식과 오류 코드](docs/PROTOCOL.md) · [모델 조정과 평가](docs/TUNING_KO.md) · [챗봇 예제](examples/chatbot/chat.py) · [JavaScript 예제](examples/node/bridge.mjs)**
+Gemma 4 E4B를 연결한 Luanti 5.18.1 실제 게임 화면입니다([출처와 이용 조건](docs/images/CREDITS.md)). 낱말이 겹치지 않는 "밤길이 어두운데 뭐 챙겨야 돼?"에도 횃불을 권하고, 승인한 고향은 서버를 껐다 켠 뒤에도 기억합니다. 대사는 편집하지 않았고, 시험용 상점 건물과 구매 버튼 누르기만 스크립트로 했습니다. ([영어 화면](docs/images/luanti_shop_en.gif))
+
+**[3분 만에 시작하기](#3분-만에-시작하기) · [기억하는 NPC 붙이기](#기억하는-npc-붙이기) · [코드에서 직접 쓰기](#코드에서-직접-쓰기) · [구조 도식](#구조) · [실제 작동 예제](#실제-작동-예제) · [성격별 대화](#성격별-대화--실제-로컬-모델) · [모델 연결](#모델-연결) · [문서 목록](#문서) · [챗봇 예제](examples/chatbot/chat.py) · [JavaScript 예제](examples/node/bridge.mjs)**
 
 ## 3분 만에 시작하기
 
-1. **켜기** — Studio를 설치하고 엽니다. AI 모델을 스스로 찾고, 필요한 것이 없으면 무엇을 설치할지 화면이 알려 줍니다.
-2. **만들고 붙이기** — "무뚝뚝한 대장장이 할아버지"처럼 한 줄만 적으면 NPC가 만들어집니다. 옆에서 바로 말을 걸어 보고, 마음에 들면 아래 **코드 복사**를 눌러 게임에 붙여 넣습니다.
-3. **내보내기** — 게임이 완성되면 **출시용 파일 저장**을 누르고, 그 파일을 모듈로 켭니다. 게임 코드는 그대로입니다.
+1. **AI 모델 준비** — 무료 프로그램 [Ollama](https://ollama.com/download)를 설치하고 모델을 받습니다. 처음 한 번만 합니다.
 
    ```sh
-   python -m game_ai.play my-game.json
+   ollama pull gemma4:e4b
    ```
 
-![Studio 첫 화면. 왼쪽에서 한 줄로 NPC를 만들고, 가운데서 고치고, 오른쪽에서 대화한다](docs/images/studio_easy_ko.png)
+2. **모듈 켜기** — 이 저장소를 받아 그 폴더에서 실행합니다. 따로 설치할 패키지는 없습니다.
 
-게임이 보낼 것은 세 가지뿐이고, NPC의 대사가 글자 그대로 돌아옵니다.
+   ```sh
+   python -m game_ai.play examples/npc/my-game.ko.json
+   ```
 
-```sh
-curl http://127.0.0.1:18770/say -d npc=모아 -d player=lea --data-urlencode "text=안녕하세요!"
-```
+3. **말 걸기** — 다른 터미널에서 NPC에게 말을 보냅니다. 게임도 이렇게 세 가지만 보내면 됩니다.
 
-Unity(C#), Godot, Node.js, Python, Java용 코드를 화면에서 복사할 수 있습니다. 말투 유지, 플레이어 기억, 엉뚱한 답 거르기는 Studio와 모듈이 똑같이 합니다.
+   ```sh
+   curl http://127.0.0.1:18770/say -d npc=모아 -d player=lea --data-urlencode "text=안녕하세요!"
+   ```
 
-그림을 보며 한 단계씩 하려면 **[처음부터 따라 하기](docs/GUIDE_KO.md)** 를 보세요. 막혔을 때 볼 표도 있습니다.
+NPC의 대사가 글자 그대로 돌아옵니다. `npc=돌쇠`로 바꾸면 같은 말에도 무뚝뚝하게 답합니다. 플레이어가 고향이나 직업을 말하면 기억해도 되는지 묻고, 승낙한 것만 예시 파일 옆에 저장합니다.
 
-<details><summary>처음 켤 때 필요한 것</summary>
+**내 NPC로 바꾸기** — [예시 파일](examples/npc/my-game.ko.json)을 복사해 고친 뒤 다시 켭니다.
 
-- **Studio**: Windows 10·11. Python은 필요 없습니다.
-- **모듈**: Python 3.10 이상. Windows, macOS, Linux에서 돕니다.
-- **AI 모델**: 무료 프로그램 [Ollama](https://ollama.com/download)를 설치하면 화면에 **모델 받기** 버튼이 나옵니다. LM Studio나 llama.cpp를 이미 켜 두었다면 저절로 연결됩니다.
-- **컴퓨터**: 권장 모델 Gemma 4 E4B는 그래픽 메모리 약 6GB를 씁니다.
+| 항목 | 뜻 |
+|---|---|
+| `npcs` | 이름, 역할, 성격과 말투(`voice`), 첫인사, 모를 때 하는 말(`fallback`) |
+| `knowledge.rows` | NPC가 아는 것. `question`은 "횃불 값", `answer`는 "7골드"처럼 적고 `scope`에 NPC의 `id`를 넣습니다. `*`는 모두가 압니다. `kind`는 `price`(가격), `place`(위치), `quest`, `lore`(세계관), `stock`(재고), `other`(기타) 중 하나이고, 적어 두지 않은 가격은 모른다고 답합니다 |
+| `remember` | 플레이어에게서 기억할 항목. `[]`로 두면 기억하지 않습니다 |
+| `model` | 모델 이름과 포트. Ollama는 11434, LM Studio는 1234, llama.cpp는 8080이 기본입니다 |
+
+<details><summary>필요한 것과 막혔을 때</summary>
+
+- Python 3.10 이상. Windows, macOS, Linux에서 돕니다.
+- 권장 모델 Gemma 4 E4B는 그래픽 메모리 약 6GB를 씁니다.
+- NPC가 "모를 때 하는 말"만 한다면 모델이 켜져 있는지, `model`의 이름과 포트가 맞는지 보세요.
+- Windows PowerShell에서는 `curl` 대신 `curl.exe`를 쓰세요. 한글이 깨지면 `Invoke-RestMethod http://127.0.0.1:18770/say -Method Post -Body @{npc="모아"; player="lea"; text="안녕하세요!"}`로 보냅니다.
+- `/say`는 같은 컴퓨터에서만 받습니다. 다른 컴퓨터에서 부르려면 [아래 방법](#기억하는-npc-붙이기)을 쓰세요.
 
 </details>
-
-## Portable AI Studio
-
-**쉬운 버전**에서는 NPC를 만들고 시험하고 게임에 붙입니다. 아래 기능은 오른쪽 위 **전문가용**에 있고, 정한 내용은 게임 대답에도 적용됩니다.
-
-**[기억 관리 사용법](docs/STUDIO_KO.md#기억-관리)** · 게임별 후보 수집, 개인 기억 검토, 만료 설정과 분리 검사를 지원합니다.
-
-분야별 지식과 신뢰 정책을 설정하고, NPC 성격과 대체 대사를 편집하며, 예시 또는 실제 로컬 모델의 동일한 원답에 규칙을 바꿔 적용할 수 있습니다.
-행동 패턴에서 NPC별 우선순위와 실행 조건을 편집하고 게임 없이 선택 이유와 재사용 시간을 확인할 수 있습니다.
-
-일괄 평가에서는 대화와 행동을 시험 사례로 저장하고 지식 직답을 한꺼번에 추가할 수 있습니다. 질문 변형을 만들고 거절 의미를 평가할 수 있습니다. 실패별 튜닝 추천과 직전 판정의 변화를 확인하고 CSV로 내보내세요.
-
-**[대화 추적](docs/STUDIO_KO.md#대화-추적)** 에서는 실제 모델과 대화하며 답마다 어떤 기억과 규칙을 썼는지 보고, 값과 별칭을 바로 고쳐 다시 물을 수 있습니다.
-
-상품 관리에서 게임별 상품 ID, 단위, 레벨별 가격을 지정하고 플러그인의 재고 파일을 조회합니다. 일괄 평가에서는 확답 유보를 판정하고 응답 경로와 최종 대사 품질을 따로 확인합니다.
-
-NPC 설정의 페르소나 정리에서 메모와 텍스트 파일을 성격, 말투, 배경, 예시 대사로 나누어 검토하고 적용합니다.
-
-[시작 안내와 프로젝트 JSON 사용법](docs/STUDIO_KO.md)
 
 ## 코드에서 직접 쓰기
 
@@ -76,7 +68,7 @@ python examples/chatbot/chat.py
 
 플레이어가 말한 고향이나 직업을 기억하고, 게임이 준 사실로 답하며, 인물마다 다른 말투로 말하는 NPC입니다. 한국어와 영어를 지원합니다.
 
-Studio 없이 게임 서버와 함께 돌리거나, 기억 저장을 게임이 직접 승인하고 싶을 때 쓰는 방법입니다.
+다른 컴퓨터에서 부르거나, 기억 저장을 게임이 직접 승인하고 싶을 때 쓰는 방법입니다. 간단히 쓰려면 위의 `/say`면 충분합니다.
 
 1. 로컬 모델 서버를 켭니다. **Gemma 4 E4B**를 권장하고 Qwen3.5-4B도 쓸 수 있습니다. Phi-4-mini는 기억을 자주 놓쳐 권하지 않습니다([비교표](docs/PORTING_KO.md#어떤-모델이-맞나)).
 2. 붙이기 전에 포트, 모델, 기억 읽기를 점검합니다. 문제가 있으면 고치는 법을 알려 줍니다.
@@ -86,11 +78,7 @@ Studio 없이 게임 서버와 함께 돌리거나, 기억 저장을 게임이 �
    ```
 
 3. 같은 명령에서 `doctor`를 `web`으로 바꿔 서버를 켭니다. 게임은 `POST /talk`으로 말을 보내고, 새로 들은 정보는 `POST /memory`로 승인합니다. `--save talk`를 붙이면 NPC가 자기 말투로 기억해도 될지 묻고 플레이어의 대답으로 정하므로, 승인 화면을 만들지 않아도 됩니다. 어느 쪽이든 승낙하기 전에는 저장하지 않습니다.
-4. 답이 이상하면 서버에 `--trace`를 붙이거나 Studio의 [대화 추적](docs/STUDIO_KO.md#대화-추적)에서 무엇을 보고 답했는지 확인합니다.
-
-![한국어로 상점 주인과 대화하고 횃불을 산 뒤, 서버를 껐다 켜도 고향을 기억하는 실제 게임 화면](docs/images/luanti_shop_ko.gif)
-
-Gemma 4 E4B를 연결한 Luanti 5.18.1 실제 게임 화면입니다. 낱말이 겹치지 않는 "밤길이 어두운데 뭐 챙겨야 돼?"에도 횃불을 권하고, 승인한 고향은 서버를 껐다 켠 뒤에도 기억합니다. 대사는 편집하지 않았고, 시험용 상점 건물과 구매 버튼 누르기만 스크립트로 했습니다. ([영어 화면](docs/images/luanti_shop_en.gif))
+4. 답이 이상하면 서버에 `--trace`를 붙여 무엇을 보고 답했는지 확인합니다.
 
 같은 말을 건네도 인물마다 다르게 반응합니다. 아래는 다른 게임인 [Stendhal](examples/stendhal/README.md)에 원래 있던 NPC 네 명에게 똑같이 말한 화면입니다. 게임의 원래 대사·거래·퀘스트는 그대로 두고, 대본에 없는 말만 AI가 답합니다.
 
@@ -427,8 +415,8 @@ model.complete([("system", "짧게 답하세요."), ("user", "안녕")])   # 답
 | `game_ai/` | 모듈 본체 (위 표). `game_ai/rules/` 는 언어별 검사 규칙과 기본 문구 JSON |
 | `cases/` | 언어와 상관없는 공통 시험 사례 JSON ([형식](docs/RULES.md)), 시험 질문용 합성 마을 자료 `cases/probe_world/` |
 | `tests/` | 시험. `python -m unittest discover -s tests -t .` |
-| `examples/` | [챗봇](examples/chatbot/chat.py), [성격별 대화](examples/personas/README.md), [합성 게임 자료](examples/data/), [Node.js 연동](examples/node/bridge.mjs), [Node.js 실시간 대화](examples/node/live.mjs), [Luanti 모드](examples/luanti/init.lua), [Luanti 상점 주인 완성 예제](examples/luanti_shop/README.md) |
-| `docs/` | [이식 가이드](docs/PORTING_KO.md), [요청 형식](docs/PROTOCOL.md), [규칙 파일](docs/RULES.md), [검사기와 행동 분리](docs/ACTIONS.md), [모델 조정](docs/TUNING_KO.md), [검토 기록](docs/history/) |
+| `examples/` | [NPC 프로젝트 파일](examples/npc/my-game.ko.json), [챗봇](examples/chatbot/chat.py), [성격별 대화](examples/personas/README.md), [합성 게임 자료](examples/data/), [Node.js 연동](examples/node/bridge.mjs), [Node.js 실시간 대화](examples/node/live.mjs), [Luanti 모드](examples/luanti/init.lua), [Luanti 상점 주인 완성 예제](examples/luanti_shop/README.md) |
+| `docs/` | [이식 가이드](docs/PORTING_KO.md), [요청 형식](docs/PROTOCOL.md), [규칙 파일](docs/RULES.md), [검사기와 행동 분리](docs/ACTIONS.md), [모델 조정](docs/TUNING_KO.md), [검토 기록](docs/history/). Studio 설명은 [문서](#문서)에 |
 | `scripts/` | 배포용 ZIP·PYZ 만들기 (`python scripts/build_portable.py` → `dist/`) |
 | [CHANGELOG.md](CHANGELOG.md) | 버전별 변경 |
 
@@ -440,68 +428,106 @@ model.complete([("system", "짧게 답하세요."), ("user", "안녕")])   # 답
 
 게임 서버가 허용한 행동 후보만 전달하세요. 실행 전에 현재 상태 버전, 권한, 대상, 비용을 다시 확인하고 한 번의 트랜잭션으로 적용해야 합니다. 게임의 물리, 아이템 지급, 로그인과 화면 출력은 게임 서버와 클라이언트가 맡습니다. 모델 출력은 표시할 텍스트 또는 허용된 선택지 ID로만 사용하세요.
 
+## Portable AI Studio (별도 제품)
+
+> **Studio는 따로 판매하는 Windows 프로그램이며 이 저장소에 들어 있지 않습니다(출시 준비 중).** 모듈은 Studio 없이도 모두 쓸 수 있습니다.
+
+위의 예시 파일을 손으로 고치는 대신 화면에서 만드는 편집기입니다. "무뚝뚝한 대장장이 할아버지"처럼 한 줄만 적으면 NPC가 만들어지고, 옆에서 바로 말을 걸어 보고, Unity(C#), Godot, Node.js, Python, Java용 코드를 복사해 게임에 붙입니다.
+
+![Studio 첫 화면. 왼쪽에서 한 줄로 NPC를 만들고, 가운데서 고치고, 오른쪽에서 대화한다](docs/images/studio_easy_ko.png)
+
+만든 NPC는 **출시용 파일 저장**으로 받아 모듈로 켭니다. 완성한 게임에는 Studio가 필요 없습니다.
+
+<details><summary>Studio에서 할 수 있는 일</summary>
+
+**쉬운 버전**에서는 NPC를 만들고 시험하고 게임에 붙입니다. 아래 기능은 오른쪽 위 **전문가용**에 있고, 정한 내용은 게임 대답에도 적용됩니다.
+
+**[기억 관리 사용법](docs/STUDIO_KO.md#기억-관리)** · 게임별 후보 수집, 개인 기억 검토, 만료 설정과 분리 검사를 지원합니다.
+
+분야별 지식과 신뢰 정책을 설정하고, NPC 성격과 대체 대사를 편집하며, 예시 또는 실제 로컬 모델의 동일한 원답에 규칙을 바꿔 적용할 수 있습니다.
+행동 패턴에서 NPC별 우선순위와 실행 조건을 편집하고 게임 없이 선택 이유와 재사용 시간을 확인할 수 있습니다.
+
+일괄 평가에서는 대화와 행동을 시험 사례로 저장하고 지식 직답을 한꺼번에 추가할 수 있습니다. 질문 변형을 만들고 거절 의미를 평가할 수 있습니다. 실패별 튜닝 추천과 직전 판정의 변화를 확인하고 CSV로 내보내세요.
+
+**[대화 추적](docs/STUDIO_KO.md#대화-추적)** 에서는 실제 모델과 대화하며 답마다 어떤 기억과 규칙을 썼는지 보고, 값과 별칭을 바로 고쳐 다시 물을 수 있습니다.
+
+상품 관리에서 게임별 상품 ID, 단위, 레벨별 가격을 지정하고 플러그인의 재고 파일을 조회합니다. 일괄 평가에서는 확답 유보를 판정하고 응답 경로와 최종 대사 품질을 따로 확인합니다.
+
+NPC 설정의 페르소나 정리에서 메모와 텍스트 파일을 성격, 말투, 배경, 예시 대사로 나누어 검토하고 적용합니다.
+
+</details>
+
+## 문서
+
+| 모듈 | |
+|---|---|
+| [이식 가이드](docs/PORTING_KO.md) | 게임 서버에 직접 연결하고 행동·기억까지 붙이기 |
+| [인벤토리·거래 연결](docs/TRADE_KO.md) | 상점과 거래 |
+| [요청 형식과 오류 코드](docs/PROTOCOL.md) | 다른 언어에서 부를 때 |
+| [모델 조정과 평가](docs/TUNING_KO.md) | 답의 품질 재고 고치기 |
+| [규칙 파일](docs/RULES.md) · [검사기와 행동 분리](docs/ACTIONS.md) | 말 검사 규칙 바꾸기 |
+
+| Studio (별도 제품) | |
+|---|---|
+| [처음부터 따라 하기](docs/GUIDE_KO.md) | 그림을 보며 NPC를 만들어 게임에 붙이기 |
+| [전문가용 안내](docs/STUDIO_KO.md) | 화면별 기능 설명 |
+
 ## English
 
 [한국어](#portable-game-ai)
 
-Add chat bots, talking NPCs, companions, autonomous players and merchants to any game or service.
+A module that lets the characters in your game talk with players, remember what they are told and speak in their own voice. It also works for chat bots, companions, autonomous players and merchants.
 
-| | What it does | Where to get it |
-|---|---|---|
-| **The module `game_ai`** | Answers and remembers inside your game. It uses only the Python 3.10+ standard library, and its examples and tests run without a model | This repository, free (Apache-2.0) |
-| **Portable AI Studio** | A Windows program for creating characters, trying them and connecting them to your game. No coding knowledge needed | Sold separately, release in preparation |
+- **Free (Apache-2.0)** and uses only the Python 3.10+ standard library, so it fits any game or service.
+- It uses a local AI model on your own computer, or an [online API](#connecting-a-model) if you prefer. The examples and tests run even without one.
+- If you would rather work on a screen, **[Portable AI Studio](#portable-ai-studio-separate-product)** is a Windows program that will be sold separately. It is not in this repository, and the module does everything without it.
 
-Characters made in Studio run on the module alone, so a finished game does not need Studio. You can also work without Studio, [from code](#use-it-from-code).
+![In-game recording: talking to the shopkeeper in English, buying torches, and being remembered after a server restart](docs/images/luanti_shop_en.gif)
 
-**[Start in three minutes](#start-in-three-minutes) · [Add an NPC that remembers](#add-an-npc-that-remembers) · [Architecture](#architecture) · [Working examples](#working-examples) · [Personas](#personas-with-a-real-local-model) · [Connecting a model](#connecting-a-model) · [Inventory and trade](docs/TRADE.md) · [Porting guide](docs/PORTING.md) · [Request format and error codes](docs/PROTOCOL.md) · [Tuning and evaluation](docs/TUNING.md) · [Chat bot example](examples/chatbot/chat.py) · [JavaScript example](examples/node/bridge.mjs)**
+Real footage from Luanti 5.18.1 with Gemma 4 E4B ([credits and terms](docs/images/CREDITS.md#english)). "its so dark out there, what should i bring?" shares no word with the torch facts, yet she suggests torches, and she still knows the approved hometown after a server restart. The dialogue is unedited; only the shop building and the press of the Buy button were scripted. ([Korean recording](docs/images/luanti_shop_ko.gif))
+
+**[Start in three minutes](#start-in-three-minutes) · [Add an NPC that remembers](#add-an-npc-that-remembers) · [Use it from code](#use-it-from-code) · [Architecture](#architecture) · [Working examples](#working-examples) · [Personas](#personas-with-a-real-local-model) · [Connecting a model](#connecting-a-model) · [Documents](#documents) · [Chat bot example](examples/chatbot/chat.py) · [JavaScript example](examples/node/bridge.mjs)**
 
 ### Start in three minutes
 
-1. **Start**: install and open Studio. It finds your AI model by itself. If something is missing, the page tells you what to install.
-2. **Create and connect**: describe an NPC in one line, such as "a gruff but kind old blacksmith". Talk to them on the spot, then press **Copy code** below and paste it into your game.
-3. **Release**: when the game is finished, press **Save the file for release** and start the module with that file. Your game's code stays the same.
+1. **Get an AI model**: install [Ollama](https://ollama.com/download), a free program, and download the model. You do this once.
 
    ```sh
-   python -m game_ai.play my-game.json
+   ollama pull gemma4:e4b
    ```
 
-![Studio's first screen: create an NPC from one line on the left, edit it in the middle, talk to it on the right](docs/images/studio_easy_en.png)
+2. **Start the module**: download this repository and run this in its folder. There are no packages to install.
 
-The game sends three things and gets the character's line back as plain text.
+   ```sh
+   python -m game_ai.play examples/npc/my-game.en.json
+   ```
 
-```sh
-curl http://127.0.0.1:18770/say -d npc=Moa -d player=lea --data-urlencode "text=Hello!"
-```
+3. **Say something**: send a line to a character from another terminal. Your game sends the same three things.
 
-The page has code for Unity (C#), Godot, Node.js, Python and Java. Studio and the module both take care of the voice, of remembering players and of holding back bad answers.
+   ```sh
+   curl http://127.0.0.1:18770/say -d npc=Moa -d player=lea --data-urlencode "text=Hello!"
+   ```
 
-The **[step-by-step guide](docs/GUIDE.md)** walks you through it with pictures and has a table for when something does not work.
+The character's line comes back as plain text. Change it to `npc=Bram` and the same words get a gruff answer. When a player mentions a hometown or job, the character asks whether to remember it, and only what the player agrees to is saved, next to the example file.
 
-<details><summary>What the first start needs</summary>
+**Make it your own**: copy the [example file](examples/npc/my-game.en.json), edit it and start again.
 
-- **Studio**: Windows 10 or 11. Python is not needed.
-- **The module**: Python 3.10 or later, on Windows, macOS or Linux.
-- **An AI model**: install [Ollama](https://ollama.com/download), a free program, and a **Download the model** button appears on the page. LM Studio or llama.cpp connects by itself if it is already running.
-- **Your computer**: the recommended model, Gemma 4 E4B, uses about 6 GB of graphics memory.
+| Entry | Meaning |
+|---|---|
+| `npcs` | Name, role, personality and way of speaking (`voice`), greeting, and the line for when they don't know (`fallback`) |
+| `knowledge.rows` | What characters know. Write `question` like "torch price" and `answer` like "7 gold", and put the character's `id` in `scope`. `*` means everyone knows it. `kind` is one of `price`, `place`, `quest`, `lore`, `stock` and `other`. Characters say they don't know a price you did not write |
+| `remember` | What to remember about players. `[]` remembers nothing |
+| `model` | Model name and port. The defaults are 11434 for Ollama, 1234 for LM Studio and 8080 for llama.cpp |
+
+<details><summary>What you need, and when something does not work</summary>
+
+- Python 3.10 or later, on Windows, macOS or Linux.
+- The recommended model, Gemma 4 E4B, uses about 6 GB of graphics memory.
+- If a character only says the `fallback` line, check that the model is running and that the name and port under `model` are right.
+- In Windows PowerShell, use `curl.exe` instead of `curl`.
+- `/say` only answers programs on the same computer. To call it from another one, use [the next way](#add-an-npc-that-remembers).
 
 </details>
-
-### Studio, the editor
-
-The **Easy** version creates, tries and connects characters, in English or Korean. The features below are under **Expert** at the top right, and what you set there applies to the answers in your game.
-
-**[Managing memories](docs/STUDIO.md#managing-memories)**: collect candidates per game, review personal memories, set expiry and check that players stay separated.
-
-The advanced screens are in Korean; the [English guide](docs/STUDIO.md) explains each label.
-
-- Set knowledge and a trust policy per subject, edit personas and fallback lines, and try different rules on the same raw answer from a sample or a real local model.
-- Edit each NPC's action priorities and conditions, then see why an action was chosen and its cooldown without running the game.
-- Save dialogue and actions as test cases, add direct knowledge answers in bulk, make question variants and judge the meaning of refusals. See tuning advice per failure and what changed since the last run, and export to CSV.
-- **[Dialogue trace](docs/STUDIO.md#dialogue-trace)**: talk to the real model, see which memories and rules each answer used, fix a value or alias on the spot and ask again.
-- Set product ids, units and prices per level, and read stock from a file your plugin writes. Batch evaluation can expect "I can't say for sure" and scores the answer route and the final line separately.
-- Split notes and text files into personality, speech, background and sample lines, then review and apply them.
-
-[Getting started and using the project JSON](docs/STUDIO.md)
 
 ### Use it from code
 
@@ -516,7 +542,7 @@ python examples/chatbot/chat.py --lang en
 
 An NPC that remembers the hometown or job a player mentions, answers from facts the game supplies and speaks in its own voice. Korean and English are supported.
 
-Use this to run without Studio next to your game server, or to let the game approve what is remembered.
+Use this to call the module from another computer, or to let the game approve what is remembered. For simple use, `/say` above is enough.
 
 1. Start a local model server. **Gemma 4 E4B** is recommended and Qwen3.5-4B is usable. Phi-4-mini is not recommended because it often misses memories ([comparison](docs/PORTING.md#which-model-fits)).
 2. Before connecting the game, check the port, the model and memory reading. Each problem comes with a way to fix it.
@@ -526,11 +552,7 @@ Use this to run without Studio next to your game server, or to let the game appr
    ```
 
 3. Change `doctor` to `web` in the same command to start the server. The game sends lines to `POST /talk` and approves new details with `POST /memory`. With `--save talk` the NPC asks in its own voice whether it may remember, and the player's answer decides, so you need no approval screen. Either way nothing is saved without a yes.
-4. If an answer looks wrong, add `--trace` to the server or use Studio's [dialogue trace](docs/STUDIO.md#dialogue-trace) to see what it was based on.
-
-![In-game recording: talking to the shopkeeper in English, buying torches, and being remembered after a server restart](docs/images/luanti_shop_en.gif)
-
-Real footage from Luanti 5.18.1 with Gemma 4 E4B. "its so dark out there, what should i bring?" shares no word with the torch facts, yet she suggests torches, and she still knows the approved hometown after a server restart. The dialogue is unedited; only the shop building and the press of the Buy button were scripted. ([Korean recording](docs/images/luanti_shop_ko.gif))
+4. If an answer looks wrong, add `--trace` to the server to see what it was based on.
 
 The same words get a different reaction from each character. Here are four NPCs that already existed in another game, [Stendhal](examples/stendhal/README.md#english), told exactly the same things. The game keeps its own lines, trades and quests; the AI answers only what the script does not cover.
 
@@ -867,8 +889,8 @@ Request format, headers, key handling and errors are covered by [tests against a
 | `game_ai/` | The module (table above). `game_ai/rules/` holds check rules and default lines per language as JSON |
 | `cases/` | Language-neutral shared test cases ([format](docs/RULES.md)) and the made-up town for probe questions, `cases/probe_world/` |
 | `tests/` | Tests: `python -m unittest discover -s tests -t .` |
-| `examples/` | [Chat bot](examples/chatbot/chat.py), [personas](examples/personas/README.md#english), [made-up game data](examples/data/), [Node.js bridge](examples/node/bridge.mjs), [Node.js live dialogue](examples/node/live.mjs), [Luanti mod](examples/luanti/init.lua), [complete Luanti shopkeeper](examples/luanti_shop/README.md#english) |
-| `docs/` | [Porting guide](docs/PORTING.md), [Studio guide](docs/STUDIO.md), [inventory and trade](docs/TRADE.md), [request format](docs/PROTOCOL.md), [rule files](docs/RULES.md), [checkers and action turns](docs/ACTIONS.md), [tuning](docs/TUNING.md), [review records (Korean)](docs/history/) |
+| `examples/` | [NPC project file](examples/npc/my-game.en.json), [chat bot](examples/chatbot/chat.py), [personas](examples/personas/README.md#english), [made-up game data](examples/data/), [Node.js bridge](examples/node/bridge.mjs), [Node.js live dialogue](examples/node/live.mjs), [Luanti mod](examples/luanti/init.lua), [complete Luanti shopkeeper](examples/luanti_shop/README.md#english) |
+| `docs/` | [Porting guide](docs/PORTING.md), [inventory and trade](docs/TRADE.md), [request format](docs/PROTOCOL.md), [rule files](docs/RULES.md), [checkers and action turns](docs/ACTIONS.md), [tuning](docs/TUNING.md), [review records (Korean)](docs/history/). Studio guides are under [Documents](#documents) |
 | `scripts/` | Builds the ZIP and PYZ (`python scripts/build_portable.py` → `dist/`) |
 | [CHANGELOG.md](CHANGELOG.md) | Changes per version |
 
@@ -879,3 +901,45 @@ Request format, headers, key handling and errors are covered by [tests against a
 - **Other languages, HTTP**: start `python -m game_ai.web --port 8766` and send the same requests to `POST /call`. It listens on 127.0.0.1 only; any other address requires a token through `--token-env`. With a model you also get `POST /talk` (thinking events and the answer) and `POST /warmup`; with `--fields` naming the details to remember, `POST /memory` (approve, list, delete).
 
 Pass only actions the game server allows. Before running one, check the current state version, permission, target and cost again and apply it in one transaction. Physics, handing out items, login and display belong to the game server and client. Use model output only as text to show or as the id of an allowed option.
+
+### Portable AI Studio (separate product)
+
+> **Studio is a Windows program sold separately and is not in this repository (release in preparation).** The module does everything without it.
+
+It is an editor for making the example file above on a screen instead of by hand. Describe an NPC in one line, such as "a gruff but kind old blacksmith", talk to them on the spot, and copy code for Unity (C#), Godot, Node.js, Python or Java into your game.
+
+![Studio's first screen: create an NPC from one line on the left, edit it in the middle, talk to it on the right](docs/images/studio_easy_en.png)
+
+**Save the file for release** gives you a file that the module runs. A finished game does not need Studio.
+
+<details><summary>What you can do in Studio</summary>
+
+The **Easy** version creates, tries and connects characters, in English or Korean. The features below are under **Expert** at the top right, and what you set there applies to the answers in your game.
+
+**[Managing memories](docs/STUDIO.md#managing-memories)**: collect candidates per game, review personal memories, set expiry and check that players stay separated.
+
+The advanced screens are in Korean; the [English guide](docs/STUDIO.md) explains each label.
+
+- Set knowledge and a trust policy per subject, edit personas and fallback lines, and try different rules on the same raw answer from a sample or a real local model.
+- Edit each NPC's action priorities and conditions, then see why an action was chosen and its cooldown without running the game.
+- Save dialogue and actions as test cases, add direct knowledge answers in bulk, make question variants and judge the meaning of refusals. See tuning advice per failure and what changed since the last run, and export to CSV.
+- **[Dialogue trace](docs/STUDIO.md#dialogue-trace)**: talk to the real model, see which memories and rules each answer used, fix a value or alias on the spot and ask again.
+- Set product ids, units and prices per level, and read stock from a file your plugin writes. Batch evaluation can expect "I can't say for sure" and scores the answer route and the final line separately.
+- Split notes and text files into personality, speech, background and sample lines, then review and apply them.
+
+</details>
+
+### Documents
+
+| Module | |
+|---|---|
+| [Porting guide](docs/PORTING.md) | Connect from your own game server, with actions and memory |
+| [Inventory and trade](docs/TRADE.md) | Shops and trading |
+| [Request format and error codes](docs/PROTOCOL.md) | Calling it from other languages |
+| [Tuning and evaluation](docs/TUNING.md) | Measuring and improving answers |
+| [Rule files](docs/RULES.md) · [Checkers and action turns](docs/ACTIONS.md) | Changing how lines are checked |
+
+| Studio (separate product) | |
+|---|---|
+| [Step-by-step guide](docs/GUIDE.md) | Create a character and connect it to your game, with pictures |
+| [Expert guide](docs/STUDIO.md) | Every screen explained |

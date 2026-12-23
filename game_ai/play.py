@@ -286,8 +286,8 @@ def make_server(project, memory, port=18770, sources=None):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="Answer a game with a project exported from Studio.")
-    parser.add_argument("project", type=Path, help="the JSON file exported from Studio")
+    parser = argparse.ArgumentParser(description="Answer a game with a project file such as examples/npc/my-game.en.json.")
+    parser.add_argument("project", type=Path, help="the project JSON, written by hand or saved from Studio")
     parser.add_argument("--port", type=int, default=18770)
     parser.add_argument("--memory", type=Path, help="where to keep what players told (default: next to the project)")
     add_sources(parser)

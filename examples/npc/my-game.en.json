@@ -1,0 +1,74 @@
+{
+  "format": "game-ai-studio/1",
+  "name": "Harbor village",
+  "model": {
+    "name": "gemma4:e4b",
+    "port": 11434,
+    "temperature": 0.32,
+    "tokens": 224,
+    "no_think": true
+  },
+  "npcs": [
+    {
+      "id": "moa",
+      "name": "Moa",
+      "role": "general store owner",
+      "voice": "Warm and chatty, often starts with 'Oh my'. Short, friendly sentences.",
+      "greeting": "Oh my, welcome in!",
+      "fallback": "Oh my, I really don't know that one.",
+      "language": "en",
+      "avatar": 0
+    },
+    {
+      "id": "bram",
+      "name": "Bram",
+      "role": "blacksmith",
+      "voice": "Gruff and blunt. Few words, fond of talking about iron.",
+      "greeting": "You're here.",
+      "fallback": "Don't know that.",
+      "language": "en",
+      "avatar": 1
+    }
+  ],
+  "rules": [],
+  "knowledge": {
+    "rows": [
+      {
+        "scope": "moa",
+        "kind": "price",
+        "question": "torch price",
+        "answer": "7 gold"
+      },
+      {
+        "scope": "moa",
+        "kind": "other",
+        "question": "what torches are for",
+        "answer": "lighting dark roads at night"
+      },
+      {
+        "scope": "*",
+        "kind": "place",
+        "question": "where the smithy is",
+        "answer": "north side of the square"
+      },
+      {
+        "scope": "bram",
+        "kind": "price",
+        "question": "sharpening price",
+        "answer": "3 gold"
+      }
+    ],
+    "policies": {
+      "*": {
+        "price": {
+          "mode": "limited",
+          "source": "project"
+        }
+      }
+    }
+  },
+  "remember": [
+    "hometown",
+    "job"
+  ]
+}

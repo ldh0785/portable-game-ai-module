@@ -42,6 +42,8 @@ for suffix in ["zip", "pyz"]:
             "examples/stendhal/game_ai.lua",
             "examples/stendhal/README.md",
             "examples/chatbot/chat.py",
+            "examples/npc/my-game.ko.json",
+            "examples/npc/my-game.en.json",
             "pyproject.toml",
             "scripts/build_portable.py",
         ):
