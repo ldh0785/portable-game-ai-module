@@ -107,22 +107,23 @@ python examples/chatbot/chat.py
 
 ```mermaid
 flowchart TB
-  H["호스트<br/>게임 서버 · 챗봇 · 웹 · 디스코드 · 다른 언어"]
-  H -->|"Python 호출"| S
-  H -->|"JSON 줄 · bridge.py"| S
-  H -->|"로컬 HTTP · web.py"| S
-  S["Service.call(request)<br/>작업표 · 고정 오류 코드 · 크기 제한"]
-  S --> D["대화 · 기억 · 일지 · 알림<br/>speech.py"]
-  S --> P["행동 후보 · 길 찾기 · 인구 배치<br/>policy.py"]
-  S --> Y["게임 시스템 후보<br/>의뢰 · 장비 · 거래 · 파티 · 길드<br/>systems.py"]
+  H["호스트<br/>게임 서버 · 챗봇 · 웹<br/>디스코드 · 다른 언어"]
+  H -->|"/say · /act"| W["프로젝트 파일로 쓰기<br/>play.py"]
+  H -->|"직접 호출"| T["Python 호출<br/>JSON 줄 · bridge.py<br/>로컬 HTTP · web.py"]
+  W -.->|"모델 호출"| M["ChatModel · model.py<br/>로컬 서버 · 호환 API<br/>Claude"]
+  W -->|"/act"| P["행동 규칙 · 후보<br/>길 찾기 · 인구 배치<br/>behavior.py · policy.py"]
+  W -->|"/say"| S["Service.call()<br/>작업표 · 오류 코드<br/>크기 제한"]
+  T --> S
+  S --> P
+  S --> D["대화 · 지시 · 기억<br/>일지 · 알림<br/>speech.py · memory.py"]
+  S --> Y["의뢰 · 장비 · 거래<br/>파티 · 길드<br/>systems.py"]
   S --> R["사용자 작업<br/>register()"]
   D --> G["출력 검사<br/>guard.py"]
-  H -.->|"선택: 작업자에서 호출"| M["ChatModel · model.py<br/>로컬 서버 · OpenAI 호환 API · Claude"]
-  M -.->|"답만 finish 로 돌려줌"| H
 ```
 
-- 모든 기능은 `Service`의 이름 붙은 작업입니다. 연결 방식이 무엇이든 같은 `call()`을 지나므로 오류 코드와 검사도 같습니다.
-- 모델은 선택입니다. 호스트(또는 Python의 `Director`)가 게임 스레드 밖에서 부르고, 답은 다시 `finish`를 거쳐 검사받습니다. 모델이 게임 상태를 직접 바꾸는 길은 없습니다.
+- 가장 쉬운 길은 `play.py`입니다. 게임은 `/say`와 `/act`만 부르고, 모델 호출은 안에서 합니다.
+- 직접 부를 때 모든 기능은 `Service`의 이름 붙은 작업입니다. 연결 방식이 무엇이든 같은 `call()`을 지나므로 오류 코드와 검사도 같습니다.
+- 직접 부를 때 모델은 선택입니다. 호스트(또는 Python의 `Director`)가 게임 스레드 밖에서 부르고, 답은 다시 `finish`를 거쳐 검사받습니다. 모델이 게임 상태를 직접 바꾸는 길은 없습니다.
 - 새 기능은 연결층을 고치지 않고 등록만 합니다.
 
 ```python
@@ -140,51 +141,41 @@ svc.call({"op": "ops"})                       # 쓸 수 있는 작업 목록
 ```mermaid
 sequenceDiagram
   participant U as 플레이어
-  participant H as 호스트
-  participant S as Service
-  participant M as 모델 (선택)
+  participant H as 게임
+  participant S as 모듈 (/say)
+  participant M as 모델
   U->>H: 말 한 줄
-  H->>S: begin(text, facts)
-  alt 사실 표에 있는 질문
-    S-->>H: answer — 모델을 부르지 않음
+  H->>S: 말 · 시킬 수 있는 일
+  alt 모른다고 하기로 정한 질문
+    S-->>H: 모를 때 하는 말
   else 그 밖의 말
-    S-->>H: token, messages
-    H->>M: messages (작업자 스레드)
-    M-->>H: 답 · 오류 · 시간 초과
-    H->>S: finish(token, answer 또는 offline)
-    Note over S: 글자 정리 → guard 검사<br/>할 수 없는 처리를 했다는 말은 대체 문구
-    S-->>H: 통과한 답 · fallback · offline 문구
+    S->>M: 말 읽기
+    M-->>S: 질문 · 플레이어 정보 · 지시
+    Note over S: 지식과 이 플레이어의 기억 찾기
+    S->>M: 인물 말투로 대답 쓰기
+    M-->>S: 답
+    Note over S: guard 검사<br/>하지 않은 일을 했다는 말은 대체 문구
+    S-->>H: 대사 · 지시 · 기억해 둔 루틴
   end
   H->>U: 화면에 표시
 ```
+
+- 플레이어가 새 정보를 말하거나 지시가 애매하면 NPC가 묻고, 다음 말에서 승낙해야 저장하거나 실행합니다.
+- 부품을 직접 부를 때는 `begin` → 호스트가 모델 호출 → `finish`(검사) 순서입니다([요청 형식](docs/PROTOCOL.md)).
 
 ### 행동 선택
 
 ```mermaid
 flowchart LR
-  O["observe()<br/>서버가 읽은 Actor와<br/>지금 가능한 Option"] --> C["candidates()<br/>위험 · 회복 → 주인 명령<br/>→ 거리 → 목표 → 점수"]
-  C --> F["Offer<br/>revision · 순위 ID · 만료"]
-  F -.->|"decisions=True 일 때만"| M["model.choose()<br/>목록 안의 ID 하나만"]
-  F --> A["commit → apply_if_current()<br/>잠금 안에서 revision · 권한 · 비용 재검사"]
-  M --> A
-  A -->|성공| V["실행 한 번 · revision +1<br/>같은 제안은 다시 실행 안 됨"]
-  A -->|실패| N["변경 없음<br/>다음 tick 에 다시 plan"]
+  O["게임이 보냄<br/>지금 상황<br/>할 수 있는 행동<br/>받은 지시 · 루틴"] --> C["/act · behavior.py<br/>위급 → 주인 지시<br/>→ 거리 → 규칙 순서"]
+  C --> F["행동 하나<br/>이유 · revision"]
+  F --> A["게임이 다시 확인<br/>revision · 권한 · 비용"]
+  A -->|가능| V["실행"]
+  A -->|불가능| N["변경 없음<br/>다음에 다시 요청"]
 ```
 
-### 프로젝트 파일로 쓸 때: `/say`와 `/act`
-
-```mermaid
-flowchart LR
-  U["플레이어의 말"] --> S["/say · play.py<br/>말을 읽고 인물답게 대답<br/>모델 · 기억 사용"]
-  S --> L["대사 표시"]
-  S --> O["지시 받기<br/>한 번 · 기억해 둘 일"]
-  O --> A["/act · behavior.py<br/>규칙으로 행동 하나 선택<br/>모델 없음"]
-  N["지금 상황"] --> A
-  A --> X["게임이 다시 확인하고<br/>실행"]
-```
-
-- `play.py` 하나로 위의 대화와 행동 선택을 모두 씁니다. 지시가 애매하면 NPC가 되묻습니다.
-- 행동은 **위급한 일 → 주인의 지시 → 멀어진 주인 따라가기 → 나머지 규칙** 순서로 고릅니다. 만드는 방법은 [게임에 행동 붙이기](docs/CONNECT_KO.md)에 있습니다.
+- 행동을 고를 때 모델은 쓰지 않습니다. 행동과 조건은 게임에 맞게 만듭니다: [게임에 행동 붙이기](docs/CONNECT_KO.md)
+- Python의 `Brain`은 다시 확인하고 한 번만 실행하는 과정까지 맡습니다. `Director(..., decisions=True)`이면 모델이 후보 가운데 하나를 고르게 할 수도 있습니다([engine.py](game_ai/engine.py), [director.py](game_ai/director.py)).
 
 ## 실제 작동 예제
 
@@ -639,22 +630,23 @@ Models sometimes misread a line, so keep saving on approval, the default. Items,
 
 ```mermaid
 flowchart TB
-  H["Host<br/>game server · chat bot · web · Discord · other languages"]
-  H -->|"Python call"| S
-  H -->|"JSON lines · bridge.py"| S
-  H -->|"local HTTP · web.py"| S
-  S["Service.call(request)<br/>operation table · fixed error codes · size limits"]
-  S --> D["dialogue · memory · journal · notices<br/>speech.py"]
-  S --> P["action options · routes · population<br/>policy.py"]
-  S --> Y["game system options<br/>quests · gear · trade · party · guild<br/>systems.py"]
+  H["Host<br/>game server · chat bot<br/>web · other languages"]
+  H -->|"/say · /act"| W["with a project file<br/>play.py"]
+  H -->|"direct calls"| T["Python call<br/>JSON lines · bridge.py<br/>local HTTP · web.py"]
+  W -.->|"calls the model"| M["ChatModel · model.py<br/>local server<br/>compatible API · Claude"]
+  W -->|"/act"| P["behavior rules<br/>options · routes<br/>behavior.py · policy.py"]
+  W -->|"/say"| S["Service.call()<br/>operation table<br/>error codes · limits"]
+  T --> S
+  S --> P
+  S --> D["dialogue · orders<br/>memory · journal<br/>speech.py · memory.py"]
+  S --> Y["quests · gear · trade<br/>party · guild<br/>systems.py"]
   S --> R["your operations<br/>register()"]
   D --> G["output check<br/>guard.py"]
-  H -.->|"optional: from a worker"| M["ChatModel · model.py<br/>local server · OpenAI-compatible API · Claude"]
-  M -.->|"answer goes back through finish"| H
 ```
 
-- Every feature is a named operation on `Service`. All transports go through the same `call()`, so errors and checks are the same too.
-- The model is optional. The host (or `Director` in Python) calls it off the game thread, and the answer returns through `finish` to be checked. The model has no way to change game state itself.
+- The easiest way in is `play.py`: your game calls only `/say` and `/act`, and the model is called inside.
+- Called directly, every feature is a named operation on `Service`. All transports go through the same `call()`, so errors and checks are the same too.
+- With direct calls the model is optional. The host (or `Director` in Python) calls it off the game thread, and the answer returns through `finish` to be checked. The model has no way to change game state itself.
 - New features are registered without touching the transports.
 
 ```python
@@ -672,51 +664,41 @@ svc.call({"op": "ops"})                       # list the operations
 ```mermaid
 sequenceDiagram
   participant U as Player
-  participant H as Host
-  participant S as Service
-  participant M as Model (optional)
+  participant H as Game
+  participant S as Module (/say)
+  participant M as Model
   U->>H: a line
-  H->>S: begin(text, facts)
-  alt question is in the fact table
-    S-->>H: answer, no model call
+  H->>S: the line · what may be ordered
+  alt question set to be unknown
+    S-->>H: the line for not knowing
   else anything else
-    S-->>H: token, messages
-    H->>M: messages (worker thread)
-    M-->>H: answer · error · timeout
-    H->>S: finish(token, answer or offline)
-    Note over S: clean text → guard check<br/>claims of impossible actions become the fallback
-    S-->>H: checked answer · fallback · offline line
+    S->>M: read the line
+    M-->>S: question · detail · order
+    Note over S: find knowledge and memories of this player
+    S->>M: answer in character
+    M-->>S: answer
+    Note over S: guard check<br/>claims of things not done become the fallback
+    S-->>H: line · order · kept routines
   end
   H->>U: show it
 ```
+
+- When a player mentions a new detail or an order is unclear, the character asks. It is saved or done only after a yes in the next line.
+- With the parts, the order is `begin` → the host calls the model → `finish`, which checks ([request format](docs/PROTOCOL.md)).
 
 #### Choosing an action
 
 ```mermaid
 flowchart LR
-  O["observe()<br/>the Actor read by the server and<br/>the Options possible now"] --> C["candidates()<br/>danger · recovery → owner command<br/>→ distance → goal → score"]
-  C --> F["Offer<br/>revision · ranked ids · expiry"]
-  F -.->|"only with decisions=True"| M["model.choose()<br/>one id from the list"]
-  F --> A["commit → apply_if_current()<br/>rechecks revision · permission · cost under a lock"]
-  M --> A
-  A -->|success| V["runs once · revision +1<br/>the same offer never runs again"]
-  A -->|failure| N["no change<br/>plan again next tick"]
+  O["the game sends<br/>situation<br/>possible actions<br/>orders · routines"] --> C["/act · behavior.py<br/>emergency → owner order<br/>→ distance → rules"]
+  C --> F["one action<br/>reason · revision"]
+  F --> A["the game rechecks<br/>revision · permission<br/>cost"]
+  A -->|possible| V["do it"]
+  A -->|not possible| N["no change<br/>ask again later"]
 ```
 
-#### With a project file: `/say` and `/act`
-
-```mermaid
-flowchart LR
-  U["What the player says"] --> S["/say · play.py<br/>answers in character<br/>model · memory"]
-  S --> L["show the line"]
-  S --> O["take the order<br/>once · to keep in mind"]
-  O --> A["/act · behavior.py<br/>picks one by the rules<br/>no model"]
-  N["situation now"] --> A
-  A --> X["the game checks again<br/>and does it"]
-```
-
-- `play.py` alone covers both the dialogue and the choice of actions above. If an order is unclear, the character asks.
-- Actions are chosen in the order **emergencies → the owner's order → following an owner far away → the other rules**. [Connecting actions to your game](docs/CONNECT.md) shows how to build it.
+- Choosing does not use the model. Actions and conditions are made for your game: [connecting actions](docs/CONNECT.md)
+- `Brain` in Python also does the recheck and runs an action only once. With `Director(..., decisions=True)` a model may pick one of the options ([engine.py](game_ai/engine.py), [director.py](game_ai/director.py)).
 
 ### Working examples
 
