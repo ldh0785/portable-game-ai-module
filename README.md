@@ -171,6 +171,21 @@ flowchart LR
   A -->|실패| N["변경 없음<br/>다음 tick 에 다시 plan"]
 ```
 
+### 프로젝트 파일로 쓸 때: `/say`와 `/act`
+
+```mermaid
+flowchart LR
+  U["플레이어의 말"] --> S["/say · play.py<br/>말을 읽고 인물답게 대답<br/>모델 · 기억 사용"]
+  S --> L["대사 표시"]
+  S --> O["지시 받기<br/>한 번 · 기억해 둘 일"]
+  O --> A["/act · behavior.py<br/>규칙으로 행동 하나 선택<br/>모델 없음"]
+  N["지금 상황"] --> A
+  A --> X["게임이 다시 확인하고<br/>실행"]
+```
+
+- `play.py` 하나로 위의 대화와 행동 선택을 모두 씁니다. 지시가 애매하면 NPC가 되묻습니다.
+- 행동은 **위급한 일 → 주인의 지시 → 멀어진 주인 따라가기 → 나머지 규칙** 순서로 고릅니다. 만드는 방법은 [게임에 행동 붙이기](docs/CONNECT_KO.md)에 있습니다.
+
 ## 실제 작동 예제
 
 아래 출력은 v0.5.0 저장소에서 그대로 실행해 받은 결과입니다. 모델은 쓰지 않았습니다.
@@ -423,14 +438,19 @@ Ollama 대신 [llama.cpp](https://github.com/ggml-org/llama.cpp)를 써도 됩�
 | 작업표, 기능 등록, 오류 코드 | [service.py](game_ai/service.py) |
 | 대기 시간 줄여 보이기: 생각 중 이벤트, 예열 | [live.py](game_ai/live.py), [사용법](docs/PORTING_KO.md#기다리는-시간을-줄여-보이기) |
 | 플레이어를 기억하는 대화: `/talk` 한 번에 분류·검색·답·확인 | [remember.py](game_ai/remember.py), [사용법](docs/PORTING_KO.md#플레이어를-기억하는-npc) |
+| 오래 남는 기억: 말 읽기, 누구 이야기인지 가리기, 저장 | [memory.py](game_ai/memory.py), [memory_flow.py](game_ai/memory_flow.py), [ownership.py](game_ai/ownership.py) |
+| 지난 대화에서 관련된 이야기 찾기, 주제 정리 | [story.py](game_ai/story.py), [topics.py](game_ai/topics.py), [recall.py](game_ai/recall.py) |
+| 아는 것과 답변 정책, 상품 가격·재고 | [knowledge.py](game_ai/knowledge.py), [market.py](game_ai/market.py) |
+| 상점과 유저 거래, 참고용 장부 | [trade.py](game_ai/trade.py), [trade_sqlite.py](game_ai/trade_sqlite.py), [사용법](docs/TRADE_KO.md) |
 | 설치·연결 점검 | [doctor.py](game_ai/doctor.py), [사용법](docs/PORTING_KO.md#붙이기-전-점검) |
 | 답의 근거 추적 | [trace.py](game_ai/trace.py), [Studio에서 보기](docs/STUDIO_KO.md#대화-추적) |
-| Studio에서 만든 프로젝트로 게임에 대답하기: `/say` | [play.py](game_ai/play.py), [project.py](game_ai/project.py), [사용법](docs/GUIDE_KO.md#6-완성한-게임-내보내기) |
+| 프로젝트 파일로 대답하고 행동 고르기: `/say`, `/act` | [play.py](game_ai/play.py), [project.py](game_ai/project.py), [사용법](docs/GUIDE_KO.md#6-완성한-게임-내보내기) |
 | 연결: JSON 줄, 로컬 HTTP | [bridge.py](game_ai/bridge.py), [web.py](game_ai/web.py) |
 | 성격과 상황별 인사, 대화 기억, 개인 일지, 지역 알림 | [speech.py](game_ai/speech.py) |
 | 모델 출력 검사(서버 재검사 앞의 1차 거름망) | [guard.py](game_ai/guard.py), 규칙 [rules/guard.*.json](game_ai/rules/) |
 | 검사기 틀: 규칙·로컬/API 채점 모델·게임 함수를 같은 형식으로 | [checkers.py](game_ai/checkers.py) |
 | 행동 분리: 대사와 행동을 따로 받고 게임이 판정 | [act.py](game_ai/act.py) |
+| 대화·기억 평가 | [evaluate.py](game_ai/evaluate.py), [memory_evaluation.py](game_ai/memory_evaluation.py), [사용법](docs/TUNING_KO.md) |
 | 규칙 발굴: 시험 질문 → 모델 답 → 채점 → 사람 확인 → 시험 사례 | [mine.py](game_ai/mine.py) |
 | 게임 자료 → 사실 표·성격 초안·검사 어휘·허용 행동·길 그래프 | [convert.py](game_ai/convert.py) |
 | 변환 결과 폴더 → 캐릭터별 성격·사실·제안·검사기 (`--pack`) | [pack.py](game_ai/pack.py) |
@@ -450,8 +470,8 @@ Ollama 대신 [llama.cpp](https://github.com/ggml-org/llama.cpp)를 써도 됩�
 | `game_ai/` | 모듈 본체 (위 표). `game_ai/rules/` 는 언어별 검사 규칙과 기본 문구 JSON |
 | `cases/` | 언어와 상관없는 공통 시험 사례 JSON ([형식](docs/RULES.md)), 시험 질문용 합성 마을 자료 `cases/probe_world/` |
 | `tests/` | 시험. `python -m unittest discover -s tests -t .` |
-| `examples/` | [NPC 프로젝트 파일](examples/npc/my-game.ko.json), [챗봇](examples/chatbot/chat.py), [성격별 대화](examples/personas/README.md), [합성 게임 자료](examples/data/), [Node.js 연동](examples/node/bridge.mjs), [Node.js 실시간 대화](examples/node/live.mjs), [Luanti 모드](examples/luanti/init.lua), [Luanti 상점 주인 완성 예제](examples/luanti_shop/README.md) |
-| `docs/` | [이식 가이드](docs/PORTING_KO.md), [요청 형식](docs/PROTOCOL.md), [규칙 파일](docs/RULES.md), [검사기와 행동 분리](docs/ACTIONS.md), [모델 조정](docs/TUNING_KO.md), [검토 기록](docs/history/). Studio 설명은 [문서](#문서)에 |
+| `examples/` | [NPC 프로젝트 파일](examples/npc/my-game.ko.json), [챗봇](examples/chatbot/chat.py), [성격별 대화](examples/personas/README.md), [합성 게임 자료](examples/data/), [Node.js 연동](examples/node/bridge.mjs), [Node.js 실시간 대화](examples/node/live.mjs), [Luanti 모드](examples/luanti/init.lua), [Luanti 상점 주인 완성 예제](examples/luanti_shop/README.md), [스스로 움직이는 NPC](examples/luanti_behavior/README.md), [Stendhal 마을 사람들](examples/stendhal/README.md) |
+| `docs/` | [게임에 행동 붙이기](docs/CONNECT_KO.md), [이식 가이드](docs/PORTING_KO.md), [요청 형식](docs/PROTOCOL.md), [규칙 파일](docs/RULES.md), [검사기와 행동 분리](docs/ACTIONS.md), [모델 조정](docs/TUNING_KO.md), [검토 기록](docs/history/). Studio 설명은 [문서](#문서)에 |
 | `scripts/` | 배포용 ZIP·PYZ 만들기 (`python scripts/build_portable.py` → `dist/`) |
 | [CHANGELOG.md](CHANGELOG.md) | 버전별 변경 |
 
@@ -682,6 +702,21 @@ flowchart LR
   A -->|success| V["runs once · revision +1<br/>the same offer never runs again"]
   A -->|failure| N["no change<br/>plan again next tick"]
 ```
+
+#### With a project file: `/say` and `/act`
+
+```mermaid
+flowchart LR
+  U["What the player says"] --> S["/say · play.py<br/>answers in character<br/>model · memory"]
+  S --> L["show the line"]
+  S --> O["take the order<br/>once · to keep in mind"]
+  O --> A["/act · behavior.py<br/>picks one by the rules<br/>no model"]
+  N["situation now"] --> A
+  A --> X["the game checks again<br/>and does it"]
+```
+
+- `play.py` alone covers both the dialogue and the choice of actions above. If an order is unclear, the character asks.
+- Actions are chosen in the order **emergencies → the owner's order → following an owner far away → the other rules**. [Connecting actions to your game](docs/CONNECT.md) shows how to build it.
 
 ### Working examples
 
@@ -935,8 +970,12 @@ To ship it with your game, include `llama-server`, the model file, `game_ai` and
 | Operation table, registering features, error codes | [service.py](game_ai/service.py) |
 | Hiding the wait: thinking events, warm-up | [live.py](game_ai/live.py), [guide](docs/PORTING.md#hiding-the-wait) |
 | Dialogue that remembers the player: classify, search, answer and check in one `/talk` | [remember.py](game_ai/remember.py), [guide](docs/PORTING.md#an-npc-that-remembers-the-player) |
+| Lasting memory: reading a line, whose detail it is, saving | [memory.py](game_ai/memory.py), [memory_flow.py](game_ai/memory_flow.py), [ownership.py](game_ai/ownership.py) |
+| Finding earlier talk that matters, summing up topics | [story.py](game_ai/story.py), [topics.py](game_ai/topics.py), [recall.py](game_ai/recall.py) |
+| Knowledge and answer policies, prices and stock | [knowledge.py](game_ai/knowledge.py), [market.py](game_ai/market.py) |
+| Shops and player trading, a reference ledger | [trade.py](game_ai/trade.py), [trade_sqlite.py](game_ai/trade_sqlite.py), [guide](docs/TRADE.md) |
 | Checking the setup | [doctor.py](game_ai/doctor.py), [guide](docs/PORTING.md#check-before-connecting) |
-| Answering a game with a project made in Studio: `/say` | [play.py](game_ai/play.py), [project.py](game_ai/project.py), [guide](docs/GUIDE.md#6-release-your-game) |
+| Answering and choosing actions with a project file: `/say`, `/act` | [play.py](game_ai/play.py), [project.py](game_ai/project.py), [guide](docs/GUIDE.md#6-release-your-game) |
 | Reading orders in chat: things to do once, routines to keep, asking back | [order.py](game_ai/order.py), [example](examples/luanti_behavior/README.md#orders-in-chat) |
 | Choosing an action for the situation, with your game's own actions and conditions | [behavior.py](game_ai/behavior.py), [guide](docs/CONNECT.md) |
 | Tracing why an answer was given | [trace.py](game_ai/trace.py), [in Studio](docs/STUDIO.md#dialogue-trace) |
@@ -945,6 +984,7 @@ To ship it with your game, include `llama-server`, the model file, `game_ai` and
 | Output check (first filter before the server's own) | [guard.py](game_ai/guard.py), rules in [rules/guard.*.json](game_ai/rules/) |
 | Checker frame: rules, local or API judges, game functions | [checkers.py](game_ai/checkers.py) |
 | Action turns: line and action separately, judged by the game | [act.py](game_ai/act.py) |
+| Evaluating dialogue and memory | [evaluate.py](game_ai/evaluate.py), [memory_evaluation.py](game_ai/memory_evaluation.py), [guide](docs/TUNING.md) |
 | Mining rules: probe → answers → judge → review → test cases | [mine.py](game_ai/mine.py) |
 | Game data → facts, persona drafts, vocabulary, allowed actions, route graph | [convert.py](game_ai/convert.py) |
 | Converter folder → persona, facts, offers and checker per character (`--pack`) | [pack.py](game_ai/pack.py) |
@@ -962,8 +1002,8 @@ To ship it with your game, include `llama-server`, the model file, `game_ai` and
 | `game_ai/` | The module (table above). `game_ai/rules/` holds check rules and default lines per language as JSON |
 | `cases/` | Language-neutral shared test cases ([format](docs/RULES.md)) and the made-up town for probe questions, `cases/probe_world/` |
 | `tests/` | Tests: `python -m unittest discover -s tests -t .` |
-| `examples/` | [NPC project file](examples/npc/my-game.en.json), [chat bot](examples/chatbot/chat.py), [personas](examples/personas/README.md#english), [made-up game data](examples/data/), [Node.js bridge](examples/node/bridge.mjs), [Node.js live dialogue](examples/node/live.mjs), [Luanti mod](examples/luanti/init.lua), [complete Luanti shopkeeper](examples/luanti_shop/README.md#english) |
-| `docs/` | [Porting guide](docs/PORTING.md), [inventory and trade](docs/TRADE.md), [request format](docs/PROTOCOL.md), [rule files](docs/RULES.md), [checkers and action turns](docs/ACTIONS.md), [tuning](docs/TUNING.md), [review records (Korean)](docs/history/). Studio guides are under [Documents](#documents) |
+| `examples/` | [NPC project file](examples/npc/my-game.en.json), [chat bot](examples/chatbot/chat.py), [personas](examples/personas/README.md#english), [made-up game data](examples/data/), [Node.js bridge](examples/node/bridge.mjs), [Node.js live dialogue](examples/node/live.mjs), [Luanti mod](examples/luanti/init.lua), [complete Luanti shopkeeper](examples/luanti_shop/README.md#english), [NPCs that act on their own](examples/luanti_behavior/README.md#english), [people of Stendhal](examples/stendhal/README.md#english) |
+| `docs/` | [Connecting actions](docs/CONNECT.md), [porting guide](docs/PORTING.md), [inventory and trade](docs/TRADE.md), [request format](docs/PROTOCOL.md), [rule files](docs/RULES.md), [checkers and action turns](docs/ACTIONS.md), [tuning](docs/TUNING.md), [review records (Korean)](docs/history/). Studio guides are under [Documents](#documents) |
 | `scripts/` | Builds the ZIP and PYZ (`python scripts/build_portable.py` → `dist/`) |
 | [CHANGELOG.md](CHANGELOG.md) | Changes per version |
 
