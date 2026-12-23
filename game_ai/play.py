@@ -7,6 +7,23 @@ The game sends who speaks to whom and what was said, as a form or as JSON, and g
     curl http://127.0.0.1:18770/say -d npc=Moa -d player=lea --data-urlencode "text=Hello!"
 
 Characters, what they know and what they remember come from the project.
+
+With "orders", the orders this player may give right now, the answer is JSON and names the one that was given:
+
+    {"npc": "Rook", "player": "lea", "text": "grab some apples?", "orders": {"farm": "pick apples"}}
+    {"line": "On my way!", "order": "farm"}        # "order" is null when the line was no order
+
+An order is done once. "routines" lists what the player may ask for from now on ("remember to pick apples").
+The answer then names the ones this player has asked for, and an empty "text" only reads them:
+
+    {"npc": "Rook", "player": "lea", "text": "from now on, pick apples", "routines": {"apples": "pick apples"}}
+    {"line": "Consider it done.", "order": null, "routines": ["apples"]}
+
+"confirm" lists the names of orders and routines that matter. The character then asks first, and the order
+comes with the player's "yes": {..., "text": "sell it all", "orders": {"sell": "sell everything"}, "confirm": ["sell"]}
+
+POST /act picks what a character does next by the behavior rules in the project, without the model
+(examples/luanti_behavior shows a whole game).
 """
 
 from __future__ import annotations
@@ -19,17 +36,21 @@ import sqlite3
 import sys
 import threading
 import time
+from dataclasses import replace
 from http.client import HTTPException
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs
 
 from . import story
+from .behavior import choose
 from .doctor import model_advice
 from .knowledge import decide
 from .live import Live
 from .memory import _PERSON
 from .memory_evaluation import settings, suffix_rules
+from .order import check_orders, read_order, read_routine
+from .policy import Actor, Option
 from .project import character, model_of, validate
 from .remember import memory_service
 from .speech import answers, fact_for, pick_fact, related_facts
@@ -81,6 +102,36 @@ def fields_of(project, npc_id):
     if "remember" in project:
         return project["remember"]
     return REMEMBER[next((n["language"] for n in project["npcs"] if n["id"] == npc_id), "en")]
+
+
+def find(project, wanted):
+    """The character with this id or name."""
+    wanted = str(wanted).strip()
+    npc = next((n for n in project["npcs"] if wanted == n["id"] or wanted.casefold() == n["name"].strip().casefold()), None)
+    if npc is None:
+        raise SayError(404, f'No character is called "{wanted[:40]}". There are: ' + ", ".join(n["name"] for n in project["npcs"]))
+    return npc
+
+
+def act(project, ask):
+    """One of the actions the game offers, picked by this character's behavior rules, with the reason.
+
+    ask: npc, state (fields of policy.Actor such as hp, distance, owner, issuer, command), options (id, kind,
+    target...), and optionally signals (near, enemy, shop), routines, last_used, now, revision, world."""
+    npc = find(project, ask.get("npc", ""))
+    profile = project.get("behaviors", {}).get(npc["id"])
+    if profile is None:
+        raise SayError(404, f'{npc["name"]} has no behavior rules in this project.')
+    try:
+        actor = Actor(str(ask.get("world") or WORLD), npc["id"], profile["role"], ask.get("revision", 0), **ask.get("state", {}))
+        got = choose(profile, actor, [Option(**option) for option in ask.get("options", ())], ask.get("now", int(time.time())),
+                     signals=ask.get("signals"), last_used=ask.get("last_used"), routines=tuple(ask.get("routines") or ()),
+                     game=project.get("game"))
+    except (TypeError, ValueError, AttributeError) as exc:
+        raise SayError(400, str(exc)) from None
+    names = {rule["id"]: rule["name"] for rule in profile["rules"]}
+    return dict(action=got.choice.id if got.choice else None, rule=got.rule, reason=got.reason, revision=actor.revision,
+                trace=[dict(row, name=names[row["id"]]) for row in got.trace])
 
 
 class Game:
@@ -151,21 +202,34 @@ class Game:
         return live.remember(dict(key, op="list"))["saved"]
 
     def say(self, project, path, model, data, sources=None):
-        """(line, status). Raises SayError with a text the developer can act on."""
-        for name in ("npc", "player", "text"):
+        """(line, status), for callers that send no orders."""
+        reply = self.respond(project, path, model, data, sources)
+        return reply["line"], reply["status"]
+
+    def respond(self, project, path, model, data, sources=None):
+        """dict(line, status, order, routines). Raises SayError with a text the developer can act on."""
+        for name in ("npc", "player", *(() if data.get("routines") and data.get("text") in (None, "") else ("text",))):
             if not isinstance(data.get(name), (str, int)) or not str(data[name]).strip():
                 raise SayError(400, f'"{name}" is missing. Send npc, player and text.')
-        wanted = str(data["npc"]).strip()
-        npc = next((n for n in project["npcs"] if wanted == n["id"] or wanted.casefold() == n["name"].strip().casefold()), None)
-        if npc is None:
-            raise SayError(404, f'No character is called "{wanted[:40]}". There are: ' + ", ".join(n["name"] for n in project["npcs"]))
+        npc = find(project, data["npc"])
         facts = data.get("facts") or {}
         if not isinstance(facts, dict) or not all(isinstance(v, (str, int, float)) for v in facts.values()):
             raise SayError(400, '"facts" must be an object such as {"torch": "7 gold"}.')
         known = {r["question"]: r["answer"] for r in project.get("knowledge", {}).get("rows", ()) if r["scope"] in ("*", npc["id"])}
         given = {tidy(k, 120): tidy(v, 160) for k, v in facts.items()}
-        text = tidy(data["text"], 120)
+        text = tidy(data.get("text", ""), 120)
+        try:
+            orders, routines = (check_orders(data.get(k) or {}) for k in ("orders", "routines"))
+        except ValueError as exc:
+            raise SayError(400, str(exc)) from None
+        confirm = data.get("confirm") or []
+        if not isinstance(confirm, list) or not all(isinstance(k, str) for k in confirm):
+            raise SayError(400, '"confirm" must be a list of order ids such as ["sell_all"].')
         exact, ruled, only = self._ruled(project, npc, text, given, sources, data.get("level"), known, path, model)
+        if (orders or routines) and (exact or ruled):  # an answer policy is about questions, not about orders
+            judge = replace(model, temperature=0).complete
+            if read_routine(text, routines, judge, routines)[0] in ("keep", "drop") or read_order(text, orders, judge):
+                exact, ruled = "", False
         known.update(given)
         # A bare "7 gold" would be a cold reply, so the character tells even an exact match in their own words.
         known = {f"{q} / {q}": told(q, a) for q, a in known.items() if q and a}
@@ -193,24 +257,40 @@ class Game:
             usual = fields or usual
         if data.get("forget"):
             live.service.call(dict(key, op="reset"))
-            return "", "reset"
+            live.memory.clear(tuple(key.values()))
+            return dict(line="", status="reset", order=None, routines=[])
+        if not text and routines and not data.get("text"):
+            return dict(line="", status="routines", order=None, routines=live.memory.kept(tuple(key.values()), routines))
         if not text:
             raise SayError(400, '"text" holds nothing to answer.')
         if ruled:
-            return who.fallback, "fallback"
+            return dict(line=who.fallback, status="fallback", order=None, routines=live.memory.kept(tuple(key.values()), routines))
         reply = live.talk(dict(
-            key, text=text, fields=usual, zone="", opening=who.lines[0], facts=known, checker=name, stream=False, now=time.time(),
+            key, text=text, orders=orders, routines=routines, confirm=data.get("confirm") or (), fields=usual, zone="", opening=who.lines[0], facts=known, checker=name, stream=False, now=time.time(),
             persona=dict(voice=who.voice, lines=list(who.lines), fallback=who.fallback, language=who.language)))
         if not reply["ok"]:
             raise SayError(500, "The line could not be answered: " + str(reply.get("code")))
         result = reply["result"] or {}  # None: the player already said something newer
         line = re.sub("[\U0001f000-\U0001faff\ufe0f\u200d]", "", result.get("answer") or "")  # few game fonts have emoji
-        return " ".join(line.split()), result.get("status", "replaced")
+        return dict(line=" ".join(line.split()), status=result.get("status", "replaced"), order=result.get("order"),
+                    routines=result.get("routines", []))
+
+
+def wants_json(data):
+    return "orders" in data or "routines" in data
+
+
+def spoken(data, reply):
+    """What /say sends back: the bare line, or JSON when the game sent orders or routines."""
+    if not wants_json(data):
+        return reply["line"]
+    names = ("line", "order", "routines") if "routines" in data else ("line", "order")
+    return json.dumps({k: reply[k] for k in names}, ensure_ascii=False)
 
 
 class Door(BaseHTTPRequestHandler):
     """The game's door. No token: only this computer can reach it, and web pages are turned away by allowed().
-    Subclasses give answer(data)."""
+    Subclasses give answer(data) for /say and act(data) for /act."""
     away = "Check the project and the model."
 
     def setup(self):
@@ -246,14 +326,16 @@ class Door(BaseHTTPRequestHandler):
     def do_POST(self):
         if not self.allowed():
             return self.refuse(403, b"Only programs on this computer may call this.")
-        if self.path != "/say":
-            return self.refuse(404, b"Send lines to /say.")
+        if self.path not in ("/say", "/act"):
+            return self.refuse(404, b"Send lines to /say and situations to /act.")
         size = self.headers.get("Content-Length", "")
         if not (size.isascii() and size.isdigit() and int(size) <= LIMIT):
             return self.refuse(413, b"Send a body with Content-Length, up to 512 KB.")
         try:
             data = read_body(self.rfile.read(int(size)), self.headers.get("Content-Type"))
-            return self.send(200, self.answer(data).encode())
+            if self.path == "/act":
+                return self.send(200, json.dumps(self.act(data), ensure_ascii=False).encode(), "application/json")
+            return self.send(200, self.answer(data).encode(), "application/json" if wants_json(data) else "text/plain")
         except SayError as exc:
             return self.send(exc.status, str(exc).encode())
         except (ValueError, TypeError, sqlite3.Error):
@@ -276,12 +358,15 @@ def sources_of(args):
 
 
 def make_server(project, memory, port=18770, sources=None):
-    """Serve /say for a checked project. memory is the file that keeps what players told."""
+    """Serve /say and /act for a checked project. memory is the file that keeps what players told."""
     game, model = Game(), model_of(validate(project)["model"])
 
     class Handler(Door):
+        def act(self, data):
+            return act(project, data)
+
         def answer(self, data):
-            return game.say(project, memory, model, data, sources)[0]
+            return spoken(data, game.respond(project, memory, model, data, sources))
 
     server = Server(("127.0.0.1", port), Handler)
     server.game = game

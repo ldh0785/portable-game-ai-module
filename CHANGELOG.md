@@ -10,6 +10,11 @@
 - 고침: 모델을 불러오는 데 제한 시간보다 오래 걸리면 Ollama가 끝없이 처음부터 다시 불러오던 것. 이제 켤 때 미리 불러오고, 오래 걸려도 끊지 않고 기다립니다.
 - 고침: `--no-think`가 Ollama에는 통하지 않아 플레이어 정보를 자주 놓치던 것(점검 문장 3/9 → 9/9). Ollama에 모델이 없으면 받는 명령을 알려 줍니다.
 - Studio가 Ollama 모델을 미리 불러오고 준비 중임을 알려 줍니다. llama.cpp 모델의 폴더 경로는 출시용 파일에 넣지 않습니다. README에 [llama.cpp로 직접 켜기](README.md#llamacpp로-직접-켜기)를 더했습니다.
+- 상황을 보고 스스로 움직이는 [NPC 행동 예제](examples/luanti_behavior/README.md)와 게임의 상황, 모듈의 판단, 실행을 함께 보여 주는 화면을 넣었습니다.
+- **채팅으로 지시하기:** `/say`에 `orders`(지금 시킬 수 있는 일)와 `routines`(기억해 둘 수 있는 일)를 보내면 플레이어가 무엇을 시켰는지 함께 돌려줍니다. 한 번 시킨 일은 저장하지 않고, "앞으로", "기억해 둬"라고 한 일만 저장합니다. 목록에 힌트 낱말을 더할 수 있고, 대답은 인물의 말투로 합니다. `orders`나 `routines`를 보내지 않으면 예전 그대로 대사만 돌려줍니다.
+- `POST /act`: `game_ai.play` 하나로 행동 판단까지 합니다. 주인의 지시는 그 행동 규칙의 조건이 안 맞아도 따릅니다.
+- **게임마다 다른 행동과 조건:** 프로젝트의 `game`에 "방어막 켜기", "연료" 같은 것을 적으면 규칙, `/act`, 채팅 지시에서 씁니다. Studio에서는 화면에서 추가하고, 엔진별 연결 코드도 만들어 줍니다. [게임에 행동 붙이기](docs/CONNECT_KO.md) 안내를 새로 썼습니다.
+- **필요할 때만 되묻기:** 저장한 루틴이 아직 필요한지 애매하면 지우지 않고 묻습니다. `confirm`에 적은 일은 먼저 확인하고, 같은 일을 세 번째 시키면 앞으로 알아서 할지 한 번 묻습니다.
 - `game_ai.studio`의 `character`, `preview`, `validate`는 `game_ai.project`로 옮겼습니다. 평가와 튜닝 추천은 Studio에 있습니다.
 - This repository now holds only the module that runs inside your game. The editor, Portable AI Studio, is a Windows program sold separately (release in preparation); its documentation stays here.
 - `python -m game_ai.play project.json` answers `/say` with a file saved in Studio, so a finished game does not need Studio.
@@ -17,6 +22,11 @@
 - Fixed: when loading a model took longer than the time limit, Ollama started over forever. The model is now loaded at startup, and a slow load is waited for.
 - Fixed: `--no-think` had no effect on Ollama, so details about the player were often missed (test lines read: 3/9 → 9/9). A missing Ollama model now comes with the command to download it.
 - Studio loads an Ollama model ahead of the first line and says so, and no longer puts the folder of a llama.cpp model into the file for release. The README explains [running llama.cpp yourself](README.md#running-llamacpp-yourself).
+- Added an example of [NPCs that act on what happens](examples/luanti_behavior/README.md#english), with recordings that show the situation, the decision and the result side by side.
+- **Orders in chat:** send `orders` (things to do now) and `routines` (things to keep in mind) to `/say`, and the answer names what the player asked for. A one-time order is not stored; only "from now on" or "remember to" is. Hints can be added to the lists, and the character answers in its own voice. Without `orders` or `routines` the answer is the bare line, as before.
+- `POST /act`: `game_ai.play` now also chooses actions. An order from the owner is followed even when the conditions of its rule do not match.
+- **Actions and conditions of your own:** write things like "raise the shield" or "fuel" into `game` in the project, and rules, `/act` and orders in chat can use them. In Studio you add them on screen, and it writes the connection code for your engine. New guide: [Connecting actions to your game](docs/CONNECT.md).
+- **Asking back only when it matters:** when it is unclear whether a kept routine is still wanted, the character asks instead of dropping it. Anything in `confirm` is confirmed first, and an order given for the third time brings one offer to do it without being told.
 - `character`, `preview` and `validate` moved from `game_ai.studio` to `game_ai.project`. Evaluation and tuning advice are part of Studio.
 
 쉽게 시작하기 / Easy start

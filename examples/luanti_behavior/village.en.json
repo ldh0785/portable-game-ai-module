@@ -1,0 +1,191 @@
+{
+  "format": "game-ai-studio/1",
+  "name": "Behavior example village",
+  "model": {
+    "name": "gemma4:e4b",
+    "port": 11434,
+    "temperature": 0.32,
+    "tokens": 224,
+    "no_think": true
+  },
+  "npcs": [
+    {
+      "id": "guard",
+      "name": "Rook",
+      "role": "guard",
+      "voice": "Short, steady and loyal.",
+      "greeting": "Ready when you are.",
+      "fallback": "I don't know that one.",
+      "language": "en",
+      "avatar": 1
+    },
+    {
+      "id": "villager",
+      "name": "Lina",
+      "role": "villager",
+      "voice": "Shy and polite.",
+      "greeting": "Hello there!",
+      "fallback": "I'm not sure, sorry.",
+      "language": "en",
+      "avatar": 0
+    }
+  ],
+  "rules": [],
+  "behaviors": {
+    "guard": {
+      "role": "companion",
+      "critical": 30,
+      "follow": 9,
+      "rules": [
+        {
+          "id": "potion",
+          "name": "Potion at 30% health or less",
+          "kind": "recover",
+          "enabled": true,
+          "cooldown": 0,
+          "logic": "all",
+          "when": [
+            {
+              "key": "hp",
+              "op": "le",
+              "value": 30
+            }
+          ]
+        },
+        {
+          "id": "fight",
+          "name": "Fight when an enemy is seen",
+          "kind": "fight",
+          "enabled": true,
+          "cooldown": 0,
+          "logic": "all",
+          "when": [
+            {
+              "key": "enemy",
+              "op": "eq",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "follow",
+          "name": "Follow when the owner is far",
+          "kind": "follow",
+          "enabled": true,
+          "cooldown": 0,
+          "logic": "all",
+          "when": [
+            {
+              "key": "distance",
+              "op": "gt",
+              "value": 9
+            }
+          ]
+        },
+        {
+          "id": "store",
+          "name": "Empty a full basket into the chest",
+          "kind": "store",
+          "enabled": true,
+          "cooldown": 0,
+          "logic": "all",
+          "when": [
+            {
+              "key": "basket",
+              "op": "ge",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "id": "rest",
+          "name": "Rest when there is nothing to do",
+          "kind": "rest",
+          "enabled": true,
+          "cooldown": 0,
+          "logic": "all",
+          "when": []
+        },
+        {
+          "id": "apples",
+          "name": "Pick apples when told",
+          "kind": "farm",
+          "enabled": true,
+          "cooldown": 0,
+          "logic": "all",
+          "when": []
+        }
+      ]
+    },
+    "villager": {
+      "role": "npc",
+      "critical": 20,
+      "follow": 9,
+      "rules": [
+        {
+          "id": "run",
+          "name": "Run from danger",
+          "kind": "retreat",
+          "enabled": true,
+          "cooldown": 0,
+          "logic": "all",
+          "when": [
+            {
+              "key": "danger",
+              "op": "eq",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "greet",
+          "name": "Greet a visitor",
+          "kind": "chat",
+          "enabled": true,
+          "cooldown": 60,
+          "logic": "all",
+          "when": [
+            {
+              "key": "near",
+              "op": "le",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "id": "back",
+          "name": "Go back when it is quiet",
+          "kind": "return_home",
+          "enabled": true,
+          "cooldown": 0,
+          "logic": "all",
+          "when": []
+        },
+        {
+          "id": "rest",
+          "name": "Rest",
+          "kind": "rest",
+          "enabled": true,
+          "cooldown": 0,
+          "logic": "all",
+          "when": []
+        }
+      ]
+    }
+  },
+  "game": {
+    "actions": {
+      "store": {
+        "name": "put them in the chest",
+        "urgent": false
+      }
+    },
+    "numbers": {
+      "basket": {
+        "name": "apples in the basket",
+        "max": 5,
+        "unit": ""
+      }
+    }
+  }
+}

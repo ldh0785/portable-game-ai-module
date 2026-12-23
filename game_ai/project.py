@@ -49,7 +49,7 @@ def check_persona(value):
 def validate(project):
     """Check a project before use. Its test cases matter only to Studio, so they are not looked at here."""
     require(isinstance(project, dict))
-    extra = "".join(" " + k for k in ("knowledge", "behaviors", "cases", "remember") if k in project)
+    extra = "".join(" " + k for k in ("knowledge", "behaviors", "game", "cases", "remember") if k in project)
     fields(project, "format name model npcs rules" + extra)
     require(project["format"] == FORMAT)
     line(project["name"], 48)
@@ -85,8 +85,9 @@ def validate(project):
             check_fields(project["remember"])
     profiles = project.get("behaviors", {})
     require(isinstance(profiles, dict) and set(profiles) <= ids, "행동 패턴 대상 NPC를 확인하세요.")
+    behavior.check_game(project.get("game", {}))
     for profile in profiles.values():
-        behavior.validate_profile(profile)
+        behavior.validate_profile(profile, project.get("game"))
     if "knowledge" in project:
         validate_knowledge(project["knowledge"], ids)
     seen = set()

@@ -1,8 +1,9 @@
 """Opt-in behavior profiles for Studio. Select only options supplied by a trusted host."""
+import re
 from dataclasses import dataclass
 from typing import Mapping
 
-from .policy import Actor, MARKET, NPC_ACTIONS, SOCIAL, Option, candidates
+from .policy import Actor, BASE, MARKET, NPC_ACTIONS, SOCIAL, Option, candidates
 from .speech import clean
 
 ACTIONS = {
@@ -29,9 +30,41 @@ COMPARE = {"le": lambda a, b: a <= b, "ge": lambda a, b: a >= b, "eq": lambda a,
            "lt": lambda a, b: a < b, "gt": lambda a, b: a > b}
 
 
-def schema():
-    return dict(actions=ACTIONS, roles={k: [a for a in ACTIONS if a in v] for k, v in ROLES.items()},
-                numbers=NUMBERS, flags=FLAGS)
+_ID = re.compile(r"[A-Za-z][A-Za-z0-9_]{0,31}")
+_TAKEN = {*BASE, *ACTIONS, *NUMBERS, *FLAGS, "blocked", "constructor", "prototype", "toString", "valueOf", "hasOwnProperty"}
+
+
+def check_game(game):
+    """What only this game has, in the "game" part of a project:
+
+    {"actions": {"shield": {"name": "raise shields", "urgent": true}},      urgent: allowed in an emergency too
+     "numbers": {"fuel": {"name": "fuel", "max": 100, "unit": "%"}}, "flags": {"docked": "docked at a station"}}
+    """
+    _need(isinstance(game, dict) and set(game) <= {"actions", "numbers", "flags"}, "게임 고유 항목을 확인하세요.")
+    seen = set()
+    for part in ("actions", "numbers", "flags"):
+        rows = game.get(part, {})
+        _need(isinstance(rows, dict) and len(rows) <= 50, "게임 고유 항목은 종류마다 최대 50개입니다.")
+        for key, row in rows.items():
+            _need(isinstance(key, str) and _ID.fullmatch(key), "ID는 영문으로 시작하는 영문·숫자·밑줄 32자 이내입니다.")
+            _need(key not in _TAKEN and key not in seen, f"이미 쓰고 있는 ID입니다: {key}")
+            seen.add(key)
+            if part == "flags":
+                row = dict(name=row)
+            _need(isinstance(row, dict) and set(row) == {"actions": {"name", "urgent"}, "numbers": {"name", "max", "unit"},
+                                                         "flags": {"name"}}[part], "게임 고유 항목을 확인하세요.")
+            _need(clean(row["name"], 40), "이름은 1~40자입니다.")
+            _need(type(row.get("urgent", False)) is bool and _number(row.get("max", 1), 10**9, 1)
+                  and (row.get("unit", "") == "" or clean(row["unit"], 8)), "최댓값과 단위를 확인하세요.")
+    return game
+
+
+def schema(game=None):
+    game = check_game(game or {})
+    own = {k: v["name"] for k, v in game.get("actions", {}).items()}
+    return dict(actions={**ACTIONS, **own}, roles={k: [*(a for a in ACTIONS if a in v), *own] for k, v in ROLES.items()},
+                numbers={**NUMBERS, **{k: (v["name"], v["max"], v["unit"]) for k, v in game.get("numbers", {}).items()}},
+                flags={**FLAGS, **game.get("flags", {})})
 
 
 def _need(ok, message="행동 설정 형식을 확인하세요."):
@@ -43,7 +76,8 @@ def _number(x, maximum, minimum=0):
     return type(x) is int and minimum <= x <= maximum
 
 
-def validate_profile(profile):
+def validate_profile(profile, game=None):
+    known = schema(game)
     _need(isinstance(profile, dict) and set(profile) == {"role", "critical", "follow", "rules"})
     role = profile["role"]
     _need(isinstance(role, str) and role in ROLES, "행동 역할을 확인하세요.")
@@ -55,17 +89,17 @@ def validate_profile(profile):
         _need(isinstance(r, dict) and set(r) == {"id", "name", "kind", "enabled", "cooldown", "logic", "when"})
         _need(clean(r["id"], 48) and r["id"] not in seen and clean(r["name"], 40), "규칙 ID 또는 이름을 확인하세요.")
         seen.add(r["id"])
-        _need(isinstance(r["kind"], str) and r["kind"] in ROLES[role], "역할에서 지원하지 않는 행동입니다.")
+        _need(isinstance(r["kind"], str) and r["kind"] in known["roles"][role], "역할에서 지원하지 않는 행동입니다.")
         _need(type(r["enabled"]) is bool and _number(r["cooldown"], 86400), "재사용 시간은 0~86400초입니다.")
         _need(r["logic"] in ("all", "any") and isinstance(r["when"], list) and len(r["when"]) <= 8)
         for c in r["when"]:
             _need(isinstance(c, dict) and set(c) == {"key", "op", "value"})
             key, op, value = c["key"], c["op"], c["value"]
             _need(isinstance(key, str) and isinstance(op, str))
-            if key in NUMBERS:
-                _need(op in COMPARE and _number(value, NUMBERS[key][1]), "조건의 비교 값이 범위를 벗어났습니다.")
+            if key in known["numbers"]:
+                _need(op in COMPARE and _number(value, known["numbers"][key][1]), "조건의 비교 값이 범위를 벗어났습니다.")
             else:
-                _need(key in FLAGS and op == "eq" and type(value) is bool, "조건 항목을 확인하세요.")
+                _need(key in known["flags"] and op == "eq" and type(value) is bool, "조건 항목을 확인하세요.")
 
 
 @dataclass(frozen=True)
@@ -76,27 +110,41 @@ class Decision:
     reason: str
 
 
-def choose(profile, actor: Actor, options, now: int, *, signals=None, last_used=None):
+def choose(profile, actor: Actor, options, now: int, *, signals=None, last_used=None, routines=(), game=None):
     """Rank by engine tier, rule order, then engine score. Never execute or grant an action.
 
     last_used maps rule IDs to the time of the last confirmed execution for this actor.
-    signals holds game-specific observations (near, enemy, shop). Missing signals do not match.
+    routines names rules or actions the player told the NPC to keep in mind: they come before the first rule without
+    conditions ("nothing to do: rest"), and still after every rule that waits for something to happen.
+    signals holds what the game observes: near, enemy, shop, and the numbers and flags of game (check_game).
+    Missing signals do not match.
     """
-    validate_profile(profile)
+    validate_profile(profile, game)
+    own = game or {}
+    numbers, flags = ("near", *own.get("numbers", ())), ("enemy", "shop", *own.get("flags", ()))
     _need(actor.role == profile["role"], "게임의 역할과 행동 설정이 다릅니다.")
+    if routines:
+        rules = profile["rules"]
+        kept = {r["id"] for r in rules if r["id"] in routines or r["kind"] in routines}
+        idle = next((i for i, r in enumerate(rules) if r["enabled"] and not r["when"] and r["id"] not in kept), len(rules))
+        late = [r for r in rules[idle:] if r["id"] in kept]
+        profile = dict(profile, rules=[*rules[:idle], *late, *(r for r in rules[idle:] if r["id"] not in kept)])
     signals = signals or {}
     last_used = last_used or {}
     values = {k: getattr(actor, k) for k in ("distance", "coins", "level", "free_slots", "danger")}
     values["hp"] = round(actor.hp * 100, 8)
-    for k in ("near", "enemy", "shop"):
+    for k in (*numbers, *flags):
         if k in signals:
             value = signals[k]
-            _need((type(value) in (float, int) and 0 <= value < float("inf")) if k == "near"
+            _need((type(value) in (float, int) and 0 <= value < float("inf")) if k in numbers
                   else type(value) is bool, "관측값을 확인하세요.")
             values[k] = value
     by_kind = {}
     for option in options:
         by_kind.setdefault(option.kind, []).append(option)
+    # An order from the owner does not wait for the conditions of its rule, only for a rule that allows it.
+    told = next((o.kind for o in options if actor.command == o.id), "") if (
+        actor.role == "companion" and actor.command and actor.owner and actor.issuer == actor.owner) else ""
     trace, active = [], {}
     for rule in profile["rules"]:
         kind = rule["kind"]
@@ -106,7 +154,7 @@ def choose(profile, actor: Actor, options, now: int, *, signals=None, last_used=
         remaining = 0 if last is None else max(0, last + rule["cooldown"] - now)
         if not rule["enabled"]:
             state = "off"
-        elif not matches:
+        elif not matches and kind != told:
             state = "miss"
         elif remaining:
             state = "cooldown"
@@ -119,7 +167,8 @@ def choose(profile, actor: Actor, options, now: int, *, signals=None, last_used=
 
     critical = profile["critical"] / 100
     def legal(items):
-        return candidates(actor, items, now, critical_hp=critical, follow_distance=profile["follow"], allow_npc=True)
+        return candidates(actor, items, now, critical_hp=critical, follow_distance=profile["follow"], allow_npc=True,
+                          extra={k: v["urgent"] for k, v in own.get("actions", {}).items()})
 
     ranked = legal([o for group in active.values() for o in group])
     selected = None
@@ -151,19 +200,24 @@ def choose(profile, actor: Actor, options, now: int, *, signals=None, last_used=
         reason = "follow"
     elif actor.goal and actor.goal in (selected.kind, selected.id):
         reason = "goal"
+    elif winner in routines or selected.kind in routines:
+        reason = "routine"
     else:
         reason = "order"
     return Decision(selected, winner, trace, reason)
 
 
-def simulate(profile, state, supported, elapsed, last_used):
+def simulate(profile, state, supported, elapsed, last_used, game=None):
     """One deterministic decision on synthetic options, independent of any running game."""
-    validate_profile(profile)
-    _need(isinstance(state, dict) and set(state) == set(NUMBERS) | set(FLAGS) | {"blocked"})
-    for key, (_, limit, _) in NUMBERS.items():
-        _need(_number(state[key], limit), "시험 수치를 확인하세요.")
-    _need(all(type(state[k]) is bool for k in (*FLAGS, "blocked")))
-    _need(isinstance(supported, list) and all(isinstance(k, str) and k in ACTIONS for k in supported))
+    validate_profile(profile, game)
+    known = schema(game)
+    _need(isinstance(state, dict) and {*NUMBERS, *FLAGS, "blocked"} <= set(state) <= {*known["numbers"], *known["flags"], "blocked"})
+    for key in state:  # the game's own values may be left out
+        if key in known["numbers"]:
+            _need(_number(state[key], known["numbers"][key][1]), "시험 수치를 확인하세요.")
+        else:
+            _need(type(state[key]) is bool)
+    _need(isinstance(supported, list) and all(isinstance(k, str) and k in known["actions"] for k in supported))
     _need(_number(elapsed, 10**9) and isinstance(last_used, Mapping)
           and all(_number(t, elapsed) for t in last_used.values()), "시험 시간을 확인하세요.")
     role = profile["role"]
@@ -171,6 +225,6 @@ def simulate(profile, state, supported, elapsed, last_used):
                   hp=state["hp"] / 100, **{k: state[k] for k in
                   ("level", "coins", "free_slots", "distance", "danger", "blocked")})
     options = [Option(k, k, target=actor.owner if k == "follow" else "") for k in sorted(set(supported))]
-    d = choose(profile, actor, options, elapsed, signals=state, last_used=last_used)
+    d = choose(profile, actor, options, elapsed, signals=state, last_used=last_used, game=game)
     return dict(action=d.choice.kind if d.choice else None, rule=d.rule, reason=d.reason, trace=d.trace)
 

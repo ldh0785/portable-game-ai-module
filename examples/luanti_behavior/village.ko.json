@@ -1,0 +1,191 @@
+{
+  "format": "game-ai-studio/1",
+  "name": "행동 예제 마을",
+  "model": {
+    "name": "gemma4:e4b",
+    "port": 11434,
+    "temperature": 0.32,
+    "tokens": 224,
+    "no_think": true
+  },
+  "npcs": [
+    {
+      "id": "guard",
+      "name": "로크",
+      "role": "호위병",
+      "voice": "짧고 든든한 반말.",
+      "greeting": "다녀왔냐.",
+      "fallback": "그건 모르겠다.",
+      "language": "ko",
+      "avatar": 1
+    },
+    {
+      "id": "villager",
+      "name": "리나",
+      "role": "마을 사람",
+      "voice": "수줍은 존댓말.",
+      "greeting": "안녕하세요!",
+      "fallback": "잘 모르겠어요.",
+      "language": "ko",
+      "avatar": 0
+    }
+  ],
+  "rules": [],
+  "behaviors": {
+    "guard": {
+      "role": "companion",
+      "critical": 30,
+      "follow": 9,
+      "rules": [
+        {
+          "id": "potion",
+          "name": "체력 30% 이하면 물약",
+          "kind": "recover",
+          "enabled": true,
+          "cooldown": 0,
+          "logic": "all",
+          "when": [
+            {
+              "key": "hp",
+              "op": "le",
+              "value": 30
+            }
+          ]
+        },
+        {
+          "id": "fight",
+          "name": "적이 보이면 싸우기",
+          "kind": "fight",
+          "enabled": true,
+          "cooldown": 0,
+          "logic": "all",
+          "when": [
+            {
+              "key": "enemy",
+              "op": "eq",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "follow",
+          "name": "주인이 멀면 따라가기",
+          "kind": "follow",
+          "enabled": true,
+          "cooldown": 0,
+          "logic": "all",
+          "when": [
+            {
+              "key": "distance",
+              "op": "gt",
+              "value": 9
+            }
+          ]
+        },
+        {
+          "id": "store",
+          "name": "바구니가 차면 상자에 넣기",
+          "kind": "store",
+          "enabled": true,
+          "cooldown": 0,
+          "logic": "all",
+          "when": [
+            {
+              "key": "basket",
+              "op": "ge",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "id": "rest",
+          "name": "할 일이 없으면 쉬기",
+          "kind": "rest",
+          "enabled": true,
+          "cooldown": 0,
+          "logic": "all",
+          "when": []
+        },
+        {
+          "id": "apples",
+          "name": "시키면 사과 따기",
+          "kind": "farm",
+          "enabled": true,
+          "cooldown": 0,
+          "logic": "all",
+          "when": []
+        }
+      ]
+    },
+    "villager": {
+      "role": "npc",
+      "critical": 20,
+      "follow": 9,
+      "rules": [
+        {
+          "id": "run",
+          "name": "위험하면 도망",
+          "kind": "retreat",
+          "enabled": true,
+          "cooldown": 0,
+          "logic": "all",
+          "when": [
+            {
+              "key": "danger",
+              "op": "eq",
+              "value": true
+            }
+          ]
+        },
+        {
+          "id": "greet",
+          "name": "손님이 오면 인사",
+          "kind": "chat",
+          "enabled": true,
+          "cooldown": 60,
+          "logic": "all",
+          "when": [
+            {
+              "key": "near",
+              "op": "le",
+              "value": 5
+            }
+          ]
+        },
+        {
+          "id": "back",
+          "name": "조용해지면 돌아가기",
+          "kind": "return_home",
+          "enabled": true,
+          "cooldown": 0,
+          "logic": "all",
+          "when": []
+        },
+        {
+          "id": "rest",
+          "name": "쉬기",
+          "kind": "rest",
+          "enabled": true,
+          "cooldown": 0,
+          "logic": "all",
+          "when": []
+        }
+      ]
+    }
+  },
+  "game": {
+    "actions": {
+      "store": {
+        "name": "상자에 넣기",
+        "urgent": false
+      }
+    },
+    "numbers": {
+      "basket": {
+        "name": "바구니 속 사과",
+        "max": 5,
+        "unit": ""
+      }
+    }
+  }
+}

@@ -89,9 +89,15 @@ python examples/chatbot/chat.py
 
 ![선술집 종업원, 노병, 심술궂은 노인, 신전의 수행자가 같은 말에 저마다 다르게 답하는 실제 게임 화면](docs/images/stendhal_personas_ko.gif)
 
+말뿐 아니라 행동도 정할 수 있고, **채팅으로 일을 시킬 수도 있습니다.** "사과 좀 따 와"는 한 번만 하고, "앞으로 할 일 없으면 사과 따. 기억해 둬"라고 하면 틈날 때마다 합니다. 모듈은 게임이 허용한 일 가운데서만 고르고, 게임이 다시 확인한 뒤 움직입니다. 아래 칸은 그때 실제로 주고받은 기록입니다.
+
+![호위병이 채팅 지시로 사과를 한 번 따 오고, 기억해 두라는 말에 계속 따서 상자에 넣다가 슬라임과 싸운 뒤 다시 따고, 충분하다는 말에 그만둘지 묻는 실제 게임 화면과 그때의 상황, 판단, 실행](docs/images/luanti_behavior_ko.gif)
+
+플레이어의 말은 `/say`, 게임 상황은 `/act`로 보내며 서버는 하나만 켜면 됩니다. 행동과 조건은 게임에 맞게 직접 만들 수 있습니다(화면의 ★). 게임에서 만들 부분은 [게임에 행동 붙이기](docs/CONNECT_KO.md)에 순서대로 적었습니다.
+
 게임 화면은 Apache-2.0이 아니며 각 게임의 조건을 따릅니다: [출처와 이용 조건](docs/images/CREDITS.md). 이 프로젝트는 두 게임과 제휴 관계가 없습니다.
 
-바로 해 볼 수 있는 게임 예제는 [Luanti 상점 주인](examples/luanti_shop/README.md)과 [Stendhal 마을 사람들](examples/stendhal/README.md)이고, 자세한 설명은 [이식 가이드](docs/PORTING_KO.md#플레이어를-기억하는-npc)에 있습니다.
+바로 해 볼 수 있는 게임 예제는 [Luanti 상점 주인](examples/luanti_shop/README.md), [스스로 움직이는 NPC](examples/luanti_behavior/README.md), [Stendhal 마을 사람들](examples/stendhal/README.md)이고, 자세한 설명은 [이식 가이드](docs/PORTING_KO.md#플레이어를-기억하는-npc)에 있습니다.
 
 모델이 말을 잘못 알아들을 때가 있으니 저장은 승인 방식(기본값)을 권합니다. 아이템, 값, 보상은 항상 게임 서버가 정하고 다시 확인하세요.
 
@@ -430,6 +436,8 @@ Ollama 대신 [llama.cpp](https://github.com/ggml-org/llama.cpp)를 써도 됩�
 | 변환 결과 폴더 → 캐릭터별 성격·사실·제안·검사기 (`--pack`) | [pack.py](game_ai/pack.py) |
 | 성격 초안 → 말투·예시 대사 후보 | [refine.py](game_ai/refine.py) |
 | C# / Unity: 규칙 검사·요청 주제·Python 연결 | [csharp/](csharp/README.md) |
+| 상황에 맞는 행동 고르기, 게임 고유의 행동과 조건 | [behavior.py](game_ai/behavior.py), [사용법](docs/CONNECT_KO.md) |
+| 채팅 지시 알아듣기: 한 번 할 일, 기억해 둘 루틴, 되묻기 | [order.py](game_ai/order.py), [예제](examples/luanti_behavior/README.md#채팅으로-지시하기) |
 | 동료 명령, 생존 우선순위, 행동 후보, 길 찾기, 인구 배치 | [policy.py](game_ai/policy.py) |
 | 의뢰와 채집, 성장과 장비, 전투와 파티, 거래, 친구와 길드 | [systems.py](game_ai/systems.py) |
 | 서버 권한 재검사와 중복 실행 방지 | [engine.py](game_ai/engine.py) |
@@ -488,6 +496,7 @@ NPC 설정의 페르소나 정리에서 메모와 텍스트 파일을 성격, �
 
 | 모듈 | |
 |---|---|
+| [게임에 행동 붙이기](docs/CONNECT_KO.md) | 스스로 움직이고 채팅 지시를 따르게 하기 |
 | [이식 가이드](docs/PORTING_KO.md) | 게임 서버에 직접 연결하고 행동·기억까지 붙이기 |
 | [인벤토리·거래 연결](docs/TRADE_KO.md) | 상점과 거래 |
 | [요청 형식과 오류 코드](docs/PROTOCOL.md) | 다른 언어에서 부를 때 |
@@ -590,9 +599,15 @@ The same words get a different reaction from each character. Here are four NPCs 
 
 ![In-game recording: a barmaid, an old soldier, a cranky old man and a telepath each answer the same lines in their own way](docs/images/stendhal_personas_en.gif)
 
+The module can choose actions too, and **players can give orders in chat.** "Could you grab some apples?" is done once; "from now on pick apples when youre free" is kept in mind and done whenever there is time. The module only picks from what the game allows, and the game checks again before anyone moves. The panels show what was really exchanged at that moment.
+
+![In-game recording: a guard picks apples once when asked in chat, keeps filling a chest when told to remember it, fights a slime, goes back to the apples and asks whether to stop when there are plenty, with the situation, decision and result at each moment](docs/images/luanti_behavior_en.gif)
+
+What players say goes to `/say` and the situation to `/act`, on one server. You can add actions and conditions of your own (★ in the recording). [Connecting actions to your game](docs/CONNECT.md) goes through the part you write, step by step.
+
 The game recordings are not under Apache-2.0; they keep the terms of each game: [credits and terms](docs/images/CREDITS.md#english). This project is not affiliated with either game.
 
-The [Luanti shopkeeper](examples/luanti_shop/README.md#english) and the [people of Stendhal](examples/stendhal/README.md#english) are game examples you can try right away. Details are in the [porting guide](docs/PORTING.md#an-npc-that-remembers-the-player).
+The [Luanti shopkeeper](examples/luanti_shop/README.md#english), the [NPCs that act on their own](examples/luanti_behavior/README.md#english) and the [people of Stendhal](examples/stendhal/README.md#english) are game examples you can try right away. Details are in the [porting guide](docs/PORTING.md#an-npc-that-remembers-the-player).
 
 Models sometimes misread a line, so keep saving on approval, the default. Items, prices and rewards must always be decided and checked again by the game server.
 
@@ -920,6 +935,8 @@ To ship it with your game, include `llama-server`, the model file, `game_ai` and
 | Dialogue that remembers the player: classify, search, answer and check in one `/talk` | [remember.py](game_ai/remember.py), [guide](docs/PORTING.md#an-npc-that-remembers-the-player) |
 | Checking the setup | [doctor.py](game_ai/doctor.py), [guide](docs/PORTING.md#check-before-connecting) |
 | Answering a game with a project made in Studio: `/say` | [play.py](game_ai/play.py), [project.py](game_ai/project.py), [guide](docs/GUIDE.md#6-release-your-game) |
+| Reading orders in chat: things to do once, routines to keep, asking back | [order.py](game_ai/order.py), [example](examples/luanti_behavior/README.md#orders-in-chat) |
+| Choosing an action for the situation, with your game's own actions and conditions | [behavior.py](game_ai/behavior.py), [guide](docs/CONNECT.md) |
 | Tracing why an answer was given | [trace.py](game_ai/trace.py), [in Studio](docs/STUDIO.md#dialogue-trace) |
 | Transports: JSON lines, local HTTP | [bridge.py](game_ai/bridge.py), [web.py](game_ai/web.py) |
 | Persona and situational greetings, dialogue memory, private journal, area notices | [speech.py](game_ai/speech.py) |
@@ -987,6 +1004,7 @@ The advanced screens are in Korean; the [English guide](docs/STUDIO.md) explains
 
 | Module | |
 |---|---|
+| [Connecting actions to your game](docs/CONNECT.md) | Characters that act on their own and take orders in chat |
 | [Porting guide](docs/PORTING.md) | Connect from your own game server, with actions and memory |
 | [Inventory and trade](docs/TRADE.md) | Shops and trading |
 | [Request format and error codes](docs/PROTOCOL.md) | Calling it from other languages |

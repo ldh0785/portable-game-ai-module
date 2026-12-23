@@ -123,6 +123,20 @@ What players tell the characters is kept in `my-game.sqlite3` next to the file. 
 | Only the first answer is slow | The model is being loaded. Once **Getting ready to talk** at the top is gone, answers come faster |
 | The way of speaking drifts | Write the tone and favourite words under **Personality and way of speaking** |
 
+## Giving an NPC orders in chat
+
+Send what players may ask for as `orders` with `/say`, and what the player asked for comes back as `order`. Your game then does it.
+
+```json
+{"npc": "Rook", "player": "lea", "text": "could you grab some apples?", "orders": {"farm": ["pick apples", "fruit", "hungry"]}}
+```
+
+```json
+{"line": "I'll get the apples.", "order": "farm"}
+```
+
+[Connecting actions to your game](CONNECT.md) shows `routines`, which keep what a player asks for from now on, and how characters act on their own. Studio writes the connection code for you.
+
 ## Opening your game to many players
 
 `/say` only accepts calls from the same computer. Run `game_ai.play` on the same computer as your game server and it can talk with every player who connects. To call it from another computer, or to have your game approve what is saved, see the [porting guide](PORTING.md).

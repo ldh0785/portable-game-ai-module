@@ -142,6 +142,8 @@ If the host knows the subject, pass `category` as above; otherwise it is detecte
 3. **규칙 추가** (Add rule) takes a name, action and cooldown. A rule can have up to eight conditions, requiring all or any of them. A rule without conditions is always a candidate. New rules go in front of any enabled unconditional wait rule.
 4. Reorder with the arrows and switch single rules off with **사용** (Enabled). **편집 → 복제** (Edit → Duplicate) inserts what you are editing as a new rule. The limit is 50 per NPC. Undo covers the last 30 steps while you edit the current NPC and is lost when you switch NPC or remove the pattern.
 5. Under **플러그인 지원 행동** (Actions the plugin supports), switch an action off to test what happens when it is not offered. The simulated state and clock are not saved. Keep the settings with **저장** (Save) or **JSON 내보내기** (Export JSON). Remove one NPC's settings under **엔진 설정 및 패턴 해제** (Engine settings and remove pattern).
+6. Add actions and conditions that are not listed under **우리 게임 행동·조건** (Our game's actions and conditions). All NPCs share them, and one that a rule or test case uses cannot be removed.
+7. **게임에 연결** (Connect to your game) writes code for Unity, Godot, Node.js, Python or Java that fits your actions and conditions. [Connecting actions to your game](CONNECT.md) explains the four places your game fills in.
 
 ### Reading the verdict
 
@@ -174,7 +176,7 @@ decision = choose(profile, actor, options, now=10, signals={"near": 2}, last_use
 print(decision.choice, decision.reason, decision.trace)
 ```
 
-A real adapter passes, per character, the time each rule last succeeded as `last_used`, keyed by rule id. Time is in seconds. If the observations `near`, `enemy` or `shop` are omitted, conditions on them fail. The result is a proposal: the host rechecks state and permission right before running it and records the time only on success. The simulator does not handle movement paths, line generation or trades, and nothing is applied to an existing bridge automatically.
+The [behavior example](../examples/luanti_behavior/README.md#english) shows one inside a game. A real adapter passes, per character, the time each rule last succeeded as `last_used`, keyed by rule id. Time is in seconds. If the observations `near`, `enemy` or `shop` are omitted, conditions on them fail. The result is a proposal: the host rechecks state and permission right before running it and records the time only on success. The simulator does not handle movement paths, line generation or trades, and nothing is applied to an existing bridge automatically.
 
 ## Batch evaluation
 

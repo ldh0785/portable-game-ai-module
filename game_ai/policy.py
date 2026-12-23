@@ -126,7 +126,10 @@ def candidates(
     follow_distance: float = 8,
     critical_hp: float = 0.25,
     allow_npc: bool = False,
+    extra: Mapping[str, bool] | None = None,
 ) -> tuple[Option, ...]:
+    """extra: the game's own kinds of action, and whether each may be used in an emergency."""
+    extra = extra or {}
     if not 0 < critical_hp <= 1 or follow_distance < 0:
         raise ValueError("invalid limits")  # checked first so bad settings fail at once
     if (
@@ -142,7 +145,7 @@ def candidates(
         if not op.id or op.id in seen:
             raise ValueError("empty or duplicate capability")
         seen.add(op.id)
-        if op.kind not in BASE or not op.permitted or op.ready_at > now:
+        if op.kind not in BASE and op.kind not in extra or not op.permitted or op.ready_at > now:
             continue
         if op.expires is not None and op.expires <= now:
             continue
@@ -153,9 +156,9 @@ def candidates(
         if op.reserved_for and op.reserved_for != actor.id:
             continue
         k = op.kind
-        if actor.role == "npc" and k not in NPC_ACTIONS:
+        if actor.role == "npc" and k not in NPC_ACTIONS and k not in extra:
             continue
-        if actor.role == "merchant" and k not in MARKET:
+        if actor.role == "merchant" and k not in MARKET and k not in extra:
             continue
         if k in {"follow", "assist"} and actor.role != "companion":
             continue
@@ -168,14 +171,14 @@ def candidates(
         if (k == "party_join" and actor.party) or (k == "guild_join" and actor.guild):
             continue
         urgent = actor.hp <= critical_hp or actor.danger
-        if urgent and k not in {"recover", "retreat"}:
+        if urgent and k not in {"recover", "retreat"} and not extra.get(k):
             continue
         if k == "follow" and op.target != actor.owner:
             continue
         tier = 0
         if urgent:
             tier = (
-                5 if k == ("recover" if actor.hp <= critical_hp else "retreat") else 4
+                5 if extra.get(k) or k == ("recover" if actor.hp <= critical_hp else "retreat") else 4
             )
         elif (
             actor.role == "companion"
@@ -188,7 +191,7 @@ def candidates(
         elif actor.goal and (actor.goal == k or actor.goal == op.id):
             tier = 1
         bonus = op.utility + actor.preferences.get(k, 0)
-        score = BASE[k] + max(-20, min(20, bonus))
+        score = BASE.get(k, 30) + max(-20, min(20, bonus))
         if actor.free_slots == 0 and k in {"deposit", "trade_sell"}:
             score += 60
         ranks.append((tier, score, op))

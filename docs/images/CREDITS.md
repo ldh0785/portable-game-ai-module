@@ -2,17 +2,17 @@
 
 [English](#english)
 
-이 저장소의 코드와 글은 Apache-2.0이지만, **아래 게임 화면 GIF 6개는 Apache-2.0이 아닙니다.** 화면 속 그림의 권리는 각 제작자에게 있고 원래 조건을 따릅니다. 이 폴더의 `studio_*` 그림은 이 프로젝트의 화면입니다.
+이 저장소의 코드와 글은 Apache-2.0이지만, **아래 게임 화면 GIF 8개는 Apache-2.0이 아닙니다.** 화면 속 그림의 권리는 각 제작자에게 있고 원래 조건을 따릅니다. 이 폴더의 `studio_*` 그림은 이 프로젝트의 화면입니다.
 
 이 프로젝트는 Luanti, Minetest Game, Stendhal의 공식 프로젝트가 아니며 제휴하거나 보증받은 관계가 아닙니다. 게임 파일은 저장소에 들어 있지 않습니다.
 
 ## Luanti / Minetest Game
 
-- 파일: `luanti_shop_ko.gif`, `luanti_shop_en.gif`
+- 파일: `luanti_shop_ko.gif`, `luanti_shop_en.gif`, `luanti_behavior_ko.gif`, `luanti_behavior_en.gif`
 - 출처: [Luanti](https://www.luanti.org/) 5.18.1에서 실행한 [Minetest Game](https://github.com/luanti-org/minetest_game)
 - 그림: 블록·아이템은 [default 모드](https://github.com/luanti-org/minetest_game/blob/master/mods/default/license.txt), 인물은 [player_api 모드](https://github.com/luanti-org/minetest_game/blob/master/mods/player_api/license.txt)의 것입니다. 제작자 이름은 각 링크에 있습니다.
 - 조건: **[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)**. 이 GIF도 같은 조건으로 제공합니다.
-- 바꾼 점: 예제 상점과 대화를 넣어 녹화하고, 크기와 색을 줄여 GIF로 이어 붙였습니다.
+- 바꾼 점: 예제 상점·대화·행동을 넣어 녹화하고(행동 화면은 인물 색을 바꾸고 아래에 판단 기록을 붙임), 크기와 색을 줄여 GIF로 이어 붙였습니다.
 
 ## Stendhal
 
@@ -50,17 +50,17 @@
 
 ## English
 
-The code and text of this repository are under Apache-2.0, but **the six game recordings below are not.** The graphics in them belong to their authors and keep their original terms. The `studio_*` pictures in this folder show this project itself.
+The code and text of this repository are under Apache-2.0, but **the eight game recordings below are not.** The graphics in them belong to their authors and keep their original terms. The `studio_*` pictures in this folder show this project itself.
 
 This project is not an official project of Luanti, Minetest Game or Stendhal, and is neither affiliated with nor endorsed by them. No game file is included in this repository.
 
 ### Luanti / Minetest Game (English)
 
-- Files: `luanti_shop_ko.gif`, `luanti_shop_en.gif`
+- Files: `luanti_shop_ko.gif`, `luanti_shop_en.gif`, `luanti_behavior_ko.gif`, `luanti_behavior_en.gif`
 - Source: [Minetest Game](https://github.com/luanti-org/minetest_game) running on [Luanti](https://www.luanti.org/) 5.18.1
 - Graphics: blocks and items from the [default mod](https://github.com/luanti-org/minetest_game/blob/master/mods/default/license.txt), the character from the [player_api mod](https://github.com/luanti-org/minetest_game/blob/master/mods/player_api/license.txt). The links name the authors.
 - Terms: **[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)**. These recordings are offered under the same license.
-- Changes: recorded with the example shop and its dialogue, then reduced in size and colours and joined into a GIF.
+- Changes: recorded with the example shop, dialogue and behavior (the behavior recording tints the characters and adds panels with the decisions), then reduced in size and colours and joined into a GIF.
 
 ### Stendhal (English)
 

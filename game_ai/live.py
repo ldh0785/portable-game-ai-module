@@ -89,6 +89,8 @@ class Live:
                                 or request.get("action_turn")):
             job, cancel = self.memory.start(request)
             return None, job, cancel
+        if request.get("orders") or request.get("routines"):
+            raise ServiceError("no_memory", "orders")  # read by remember.py, and not next to actions, offers or a pack
         clock = time.monotonic()
         request = {"now": time.time(), **request}
         turn = self._call({**request, "op": "begin"})

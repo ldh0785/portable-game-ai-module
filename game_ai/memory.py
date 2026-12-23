@@ -10,7 +10,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from .speech import Dialogue, Reply, Persona, clean, related_facts, uses_fact
-from .checkers import Verdict
+from .checkers import PASS, Verdict
 from . import ownership, recall, story, topics
 
 CLAIM = re.compile(
@@ -328,7 +328,20 @@ _ASIDES = dict(
     keep='take in what the visitor told you, then ask if you may remember it: their own "{label}" is "{value}". Write {value} exactly.',
     now='the visitor says that their own "{label}" has changed. Ask what it is now.',
     kept='the visitor agreed. Say that you will remember it: their own "{label}" is "{value}".',
-    dropped='the visitor would rather you did not remember it. Say lightly that you will leave it be. Do not repeat it.')
+    dropped='the visitor would rather you did not remember it. Say lightly that you will leave it be. Do not repeat it.',
+    order='the visitor just said to you: "{label}". You are the one who does it, and to you it means: {value}. Say that you will, or '
+          'that you are on it. The visitor is "you". You have not done it yet: say nothing about how it went, and ask nothing.',
+    keep_routine='the visitor just said to you: "{label}". You are the one who does it, and to you it means: from now on, {value}. Say that '
+                 'you will keep it in mind and do it. The visitor is "you". Do not say it is done, and ask nothing.',
+    drop_routine='the visitor just said to you: "{label}". It means that you no longer have to do this: {value}. Say that you will leave '
+                 'it off from now on, and ask nothing.',
+    ask_drop='you keep doing this for the visitor: {value}. The visitor just said to you: "{label}". It may no longer be needed. Ask whether '
+             'you should stop doing it, and name it.',
+    ask_order='the visitor just said to you: "{label}". You are the one who does it, and to you it means: {value}. It matters, so '
+              'before you do it, ask whether they are sure, and name it.',
+    offer_keep='the visitor just said to you: "{label}". You are the one who does it, and to you it means: {value}. They have asked for it '
+               'several times. Say that you are on it, then ask whether you should do it by yourself from now on.',
+    leave='you asked the visitor about this: {label}. They said no, so {value}. Say lightly that you will, and ask nothing.')
 _ASIDE_TURNS = dict(
     ko=(("늙은 선장. 호탕한 반말, 뭐든 바다에 빗댐.", "어이, 닻을 내려라! / 파도가 웃는구먼.", "keep", "항구 이름", "모래톱", '모래톱이라, 물살 좋은 데지! 내 항해일지에 새겨 둬도 되겠나?'),
         ("약초꾼. 수줍은 해요체, 말을 더듬음.", "저, 저기... 어서 오세요. / 아, 이건 쓴맛이 나요...", "keep", "좋아하는 차", "쑥차", '아, 쑥차요...? 저, 저기... 제가 기억해 둬도 괜찮을까요...?'),
@@ -340,6 +353,27 @@ _ASIDE_TURNS = dict(
         ("Haughty young lady.", "Hmph, you're late. / Not that I missed you.", "now", "hat color", "", "Bored of it already? Well then, what color is it now?"),
         ("Fortune teller. Dreamy, trails off.", "The stars whisper... / The moon is veiled tonight...", "kept", "home port", "Sandbar", "Sandbar... I shall keep it among the stars..."),
         ("Old sea captain. Booming, compares everything to the sea.", "Drop anchor, lad! / Fair winds today.", "dropped", "home port", "Sandbar", "Aye, I'll let that one drift out with the tide!")))
+# "You can pick them when free": the character hands the job back to the one who gave it.
+_HANDS_BACK = re.compile(r"면\s?(?:된다|돼|되지|됩니다|되네|됨)|\byou (?:can|should|may|must) ", re.I)
+_ORDER_ASKS = ("ask_drop", "ask_order", "offer_keep")
+_ORDERS = ("order", "keep_routine", "drop_routine", "leave", *_ORDER_ASKS)
+_ORDER_TURNS = dict(
+    ko=(("늙은 선장. 호탕한 반말, 뭐든 바다에 빗댐.", "어이, 닻을 내려라! / 파도가 웃는구먼.", "order", "물 좀 떠 와", "우물에서 물 떠 오기", "물 말이지? 순풍에 돛 단 듯 다녀오마!"),
+        ("약초꾼. 수줍은 해요체, 말을 더듬음.", "저, 저기... 어서 오세요. / 아, 이건 쓴맛이 나요...", "order", "저랑 같이 가요", "플레이어 따라가기", "아, 네... 저, 뒤에서 조용히 따라갈게요..."),
+        ("귀족 아가씨. 새침한 반말.", "흥, 늦었잖아. / 별로 반갑진 않거든?", "keep_routine", "앞으로 꽃에 물 좀 줘", "꽃에 물 주기", "흥, 알았어. 시간 날 때마다 물 줄 테니까 잔소리하지 마."),
+        ("늙은 선장. 호탕한 반말, 뭐든 바다에 빗댐.", "어이, 닻을 내려라! / 파도가 웃는구먼.", "keep_routine", "한가할 때 갑판 좀 닦아", "한가할 때 갑판 닦기", "좋아, 물결 잔잔한 날엔 내가 갑판을 닦아 두마!"),
+        ("약초꾼. 수줍은 해요체, 말을 더듬음.", "저, 저기... 어서 오세요. / 아, 이건 쓴맛이 나요...", "drop_routine", "이제 장작은 안 패도 돼", "장작 패기", "아, 네... 그럼 저, 장작은 이제 안 팰게요..."),
+        ("귀족 아가씨. 새침한 반말.", "흥, 늦었잖아. / 별로 반갑진 않거든?", "ask_drop", "꽃이 다 졌네", "꽃에 물 주기", "흥, 다 졌네. 그럼 꽃에 물 주는 것도 그만둬?"),
+        ("늙은 선장. 호탕한 반말, 뭐든 바다에 빗댐.", "어이, 닻을 내려라! / 파도가 웃는구먼.", "offer_keep", "갑판 좀 닦아", "갑판 닦기", "갑판 말이지, 당장 닦으마! 이참에 아예 때마다 내가 알아서 닦아 둘까?"),
+        ("약초꾼. 수줍은 해요체, 말을 더듬음.", "저, 저기... 어서 오세요. / 아, 이건 쓴맛이 나요...", "ask_order", "책 다 태워", "책 모두 태우기", "네...? 저, 저기... 책을 정말 다 태워도 괜찮으세요...?"),
+        ("귀족 아가씨. 새침한 반말.", "흥, 늦었잖아. / 별로 반갑진 않거든?", "leave", "꽃에 물 주기", "you go on doing it", "흥, 그럴 줄 알았어. 물은 계속 줄게.")),
+    en=(("Old sea captain. Booming, compares everything to the sea.", "Drop anchor, lad! / Fair winds today.", "order", "get us some water", "fetch water from the well", "Water it is! I'm off with the tide, lad!"),
+        ("Haughty young lady.", "Hmph, you're late. / Not that I missed you.", "order", "come along", "follow the player", "Hmph. Fine, I'll walk with you. Do keep up."),
+        ("Fortune teller. Dreamy, trails off.", "The stars whisper... / The moon is veiled tonight...", "keep_routine", "from now on light the candles", "light the candles", "The candles... I shall light them each time the dark calls..."),
+        ("Haughty young lady.", "Hmph, you're late. / Not that I missed you.", "ask_drop", "the flowers are all gone", "water the flowers", "Hmph, all gone. Then I may stop watering those flowers?"),
+        ("Old sea captain. Booming, compares everything to the sea.", "Drop anchor, lad! / Fair winds today.", "offer_keep", "scrub the deck", "scrub the deck", "I'll have that deck shining, lad! Shall I scrub it every tide without the asking?"),
+        ("Fortune teller. Dreamy, trails off.", "The stars whisper... / The moon is veiled tonight...", "ask_order", "burn the books", "burn all the books", "Ash never turns back to paper... shall I truly burn all the books...?"),
+        ("Haughty young lady.", "Hmph, you're late. / Not that I missed you.", "leave", "water the flowers", "you go on doing it", "Hmph, I thought so. I'll keep watering them.")))
 _REMEMBERS = re.compile(r"기억|잊|외워|외우|새겨|새기|적어|적을|간직|담아|머리|기록|remember|forget|keep|note|mind|memor|carve|write|jot|commit|store|\bfile\b|\bhold\b|\btuck", re.I)
 _ASKING = re.compile(r"[?？]|(?:까|까요|나요|[겠있되]나|누|느냐|겠니)[\s.…~!]*$")  # a wistful "기억해도 될까요..." has no question mark
 
@@ -456,6 +490,14 @@ def _offers(line):
     return any(_ASKING.search(part) for part in parts[start:])
 
 
+def _promised(checker):
+    """The host's own checks without the built-in rules, which take "I'll fetch it" for an empty promise."""
+    def check(answer, context):
+        verdict = checker(answer, context)
+        return Verdict(PASS, "order", "order") if verdict.checker.startswith("rules:") else verdict
+    return check
+
+
 class MemoryDialogue(Dialogue):
     """Keep the same instance for live recent history. Use Unix seconds."""
 
@@ -480,7 +522,7 @@ class MemoryDialogue(Dialogue):
         self._unknown = OrderedDict()
         self._guessed = OrderedDict()  # the field was inferred, so a game fact may be what was asked
         self._told = OrderedDict()  # the value the visitor states in the line being answered
-        self._asides = OrderedDict()  # key: (token, line) the host had the character say about remembering
+        self._asides = OrderedDict()  # key: (token, line, kind) the host had the character say, see aside()
         self._style = OrderedDict()
         if type(conversation_pairs) is not int or conversation_pairs < 0:
             raise ValueError("conversation_pairs must be a nonnegative integer")
@@ -512,6 +554,20 @@ class MemoryDialogue(Dialogue):
         self.db.execute("""CREATE TABLE IF NOT EXISTS memory_previous(
             world TEXT, player TEXT, speaker TEXT, label TEXT, value TEXT, changed INTEGER,
             expires INTEGER, current TEXT, PRIMARY KEY(world,player,speaker,label))""")
+        # Tasks the player told this character to do from now on (order.py).
+        self.db.execute("""CREATE TABLE IF NOT EXISTS routines(
+            world TEXT, player TEXT, speaker TEXT, id TEXT, PRIMARY KEY(world,player,speaker,id))""")
+
+    def routines(self, key):
+        """The ids this player asked this character to keep doing, oldest first."""
+        return [r[0] for r in self.db.execute(
+            "SELECT id FROM routines WHERE world=? AND player=? AND speaker=? ORDER BY rowid", scope(key))]
+
+    def set_routine(self, key, name, keep=True):
+        key = scope(key)
+        with self.db:
+            self.db.execute("INSERT OR IGNORE INTO routines VALUES(?,?,?,?)" if keep else
+                            "DELETE FROM routines WHERE world=? AND player=? AND speaker=? AND id=?", (*key, name))
 
     def criteria(self, key):
         world, _, speaker = scope(key)
@@ -818,6 +874,7 @@ class MemoryDialogue(Dialogue):
             self.db.execute("DELETE FROM inbox WHERE world=? AND player=? AND speaker=?", scope(key))
             self.db.execute("DELETE FROM memories WHERE world=? AND player=? AND speaker=?", scope(key))
             self.db.execute("DELETE FROM memory_previous WHERE world=? AND player=? AND speaker=?", scope(key))
+            self.db.execute("DELETE FROM routines WHERE world=? AND player=? AND speaker=?", scope(key))
         self._topics.pop(key, None)
         self._expected.pop(key, None)
         self._unknown.pop(key, None)
@@ -1256,25 +1313,25 @@ class MemoryDialogue(Dialogue):
         return line
 
     def aside(self, turn, complete, kind, label, value=""):
-        """One line in character for a step of remembering (_ASIDES). "" when no good line came."""
+        """One line in character for a step of remembering or for an order (_ASIDES). "" when no good line came."""
         if (not turn or turn.direct or turn.actions is not None or self.pending.get(turn.key) != turn.token
                 or turn.key not in self._style):
             return ""
         voice, samples = self._style[turn.key][:2]
         shape = "Character: {}\nSample lines: {}\nTask: {}"
         messages = [("system", _ASIDE)]
-        for who, shown, step, name, what, said in _ASIDE_TURNS["ko" if turn.language == "ko" else "en"]:
+        for who, shown, step, name, what, said in (_ORDER_TURNS if kind in _ORDERS else _ASIDE_TURNS)["ko" if turn.language == "ko" else "en"]:
             messages += [("user", shape.format(who, shown, _ASIDES[step].format(label=name, value=what))), ("assistant", said)]
         messages.append(("user", shape.format(voice, " / ".join(samples), _ASIDES[kind].format(label=label, value=value))
                          + ("" if turn.language in ("ko", "en") else f"\nLanguage: {turn.language}")))
-        asks = kind in ("keep", "now")
+        asks = kind in ("keep", "now", *_ORDER_ASKS)
         for last in (False, True):
             try:
                 line = complete(messages)
             except (OSError, ValueError, RuntimeError):
                 line = ""
             line = line.strip().strip('"“”') if isinstance(line, str) else ""
-            if (line and clean(line, forbid=turn.forbid)
+            if (line and clean(line, forbid=turn.forbid) and not (kind in _ORDERS and _HANDS_BACK.search(line))
                     and (asks and _ASKING.search(line) or not asks and (not re.search(r"[?？]", line) or kind == "kept" and _REMEMBERS.search(line)))
                     and (kind != "keep" or value.casefold() in line.casefold()
                          and (turn.language not in ("ko", "en") or _offers(line)))):
@@ -1282,14 +1339,25 @@ class MemoryDialogue(Dialogue):
             if line and not last:
                 messages += [("assistant", line), ("user", ("That does not ask. In the same voice, " if asks else "That is not it. In the same voice, say that ")
                               + dict(keep=f"ask with a question mark whether you may remember it. Write {value} exactly.", now="ask with a question mark what it is now.",
-                                     kept=f"you will remember it. Write {value} exactly.", dropped="you will leave it be, without asking anything.")[kind])]
+                                     kept=f"you will remember it. Write {value} exactly.", dropped="you will leave it be, without asking anything.",
+                                     order="you yourself will do it now, without asking anything.",
+                                     keep_routine="you yourself will do it from now on, without asking anything.",
+                                     drop_routine="you will no longer do it, without asking anything.",
+                                     leave="it stays that way, without asking anything.", ask_drop=f"ask with a question mark whether you should stop this: {value}.",
+                                     ask_order=f"ask with a question mark whether they are sure about this: {value}.",
+                                     offer_keep=f"say you will do it now, and ask with a question mark whether to do this by yourself from now on: {value}.")[kind])]
         else:
-            if kind != "keep":
+            if kind not in ("keep", *_ORDERS) or kind == "offer_keep":
                 return ""
             polite = any(re.search(r"(?:요|니다|니까|시오|세요)[\s.!?…~]*$", s) for s in samples)
             line = f"{value}? " + ("기억해 둘까요?" if polite else "기억해 둘까?") if turn.language == "ko" else f"{value[:1].upper()}{value[1:]}? Shall I remember that?"
+            if kind in _ORDER_ASKS:
+                tail = ("그만할" if kind == "ask_drop" else "정말 할") + ("까요?" if polite else "까?")
+                line = f"{value}, {tail}" if turn.language == "ko" else f"{value[:1].upper()}{value[1:]}: {'shall I stop?' if kind == 'ask_drop' else 'are you sure?'}"
+            elif kind in _ORDERS:  # the game is about to act, so the character must not seem deaf
+                line = ("네, 알겠어요." if polite else "그래, 알았어.") if turn.language == "ko" else "All right."
         self._heard_names(turn, (value,))
-        self._put(self._asides, turn.key, (turn.token, line))
+        self._put(self._asides, turn.key, (turn.token, line, kind))
         return line
 
     def _heard_names(self, turn, options):
@@ -1307,7 +1375,11 @@ class MemoryDialogue(Dialogue):
         if (turn and self.pending.get(turn.key) == turn.token and not turn.direct
                 and isinstance(answer, str) and not options.get("offline") and now < turn.expires):
             excluded = self._excluded.get(turn.key, ())
-            aside = self._asides.pop(turn.key, None) == (turn.token, answer)
+            token, line, kind = self._asides.pop(turn.key, None) or ("", "", "")
+            aside = (token, line) == (turn.token, answer)
+            if aside and kind in _ORDERS:  # The game will do it, so the built-in rules against promises do not apply.
+                options["checker"] = _promised(self.checker_for(options.get("checker"), options.pop("allow", None)))
+                options["again"] = True
             if aside:
                 reason, value = "", ""  # Asking to remember, or saying so once it is saved, is no empty promise.
             else:
