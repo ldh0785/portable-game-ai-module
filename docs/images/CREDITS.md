@@ -6,6 +6,16 @@
 
 이 프로젝트는 Luanti, Minetest Game, Stendhal의 공식 프로젝트가 아니며 제휴하거나 보증받은 관계가 아닙니다. 게임 파일은 저장소에 들어 있지 않습니다.
 
+## Unity 예제 / Unity example
+
+- `unity_village_ko.gif`, `unity_village_en.gif`: 이 저장소의 [Unity 예제](../../examples/unity/README.md)를 Unity 6.3으로 빌드해 녹화했습니다. 모양은 Unity의 기본 도형이고, 외부 그림을 쓰지 않았습니다.
+- Recorded from the [Unity example](../../examples/unity/README.md#english) of this repository, built with Unity 6.3. The shapes are Unity's basic primitives; no outside artwork is used.
+
+## Godot 예제 / Godot example
+
+- `godot_village_ko.gif`, `godot_village_en.gif`: 이 저장소의 [Godot 예제](../../examples/godot/README.md)를 Godot 4.8에서 녹화했습니다. 화면의 모양은 모두 예제 코드가 그린 것이고, 외부 그림을 쓰지 않았습니다.
+- Recorded from the [Godot example](../../examples/godot/README.md#english) of this repository in Godot 4.8. Everything on screen is drawn by the example code; no outside artwork is used.
+
 ## Luanti / Minetest Game
 
 - 파일: `luanti_shop_ko.gif`, `luanti_shop_en.gif`, `luanti_behavior_ko.gif`, `luanti_behavior_en.gif`

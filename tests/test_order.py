@@ -1,12 +1,14 @@
 """Orders and routines given in talk: reading them, answering in character and keeping only what should be kept."""
 import json
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
 from game_ai import play
 from game_ai.live import Live
+from game_ai.memory_flow import Analysis
 from game_ai.model import ChatModel
 from game_ai.order import check_orders, read_answer, read_order, read_routine
 from game_ai.remember import memory_service
@@ -15,14 +17,14 @@ ORDERS = dict(farm="pick apples", follow="follow the player")
 ROUTINES = dict(apples="pick apples when free")
 
 
-def model(pick="0", now="no", keep="no", drop="no", line="Aye, on it.", seen=None, answer="other"):
+def model(pick="0", now="no", keep="no", drop="no", line="Aye, on it.", seen=None, answer="other", who="you"):
     def complete(*args):
         messages = args[-1]
         system = messages[0][1]
         if seen is not None:
             seen.append(messages)
-        for start, said in (("A player talks to a game character who", pick), ("A player says a line", now),
-                            ("A player talks to a game character about", keep), ("A game character has a standing", drop), ("Which listed task", "1"), ("A game character asked a player", answer)):
+        for start, said in (("A player talks to a game character who", pick), ("A player says a line to a game character. Does", now),
+                            ("A player talks to a game character about", keep), ("A game character has a standing", drop), ("Which listed task", "1"), ("A player says a line to a game character. The line is about stopping", who), ("A game character asked a player", answer)):
             if system.startswith(start):
                 return said
         return line
@@ -53,6 +55,19 @@ class ReadTest(unittest.TestCase):
         two = dict(ROUTINES, basket="carry the apples home")
         self.assertEqual(read_routine("no more apples", two, yes, ("apples", "basket")), ("drop", "apples"))
         self.assertEqual(read_routine("\ub9d0 \ubc25\uc740 \uc774\uc81c \ub410\uc5b4", dict(feed=["먹이 주기", "말 밥"]), yes, ("feed",))[0], "drop")
+
+    def test_someone_else_stopping_calls_nothing_off(self):
+        orders = dict(ORDERS, stop="stop the current task")
+        for who, drop, order in (("you", ("drop", "apples"), "stop"), ("other", ("", ""), "")):
+            with self.subTest(who):
+                self.assertEqual(read_routine("stop picking apples", ROUTINES, model(drop="stop", who=who), ("apples",)), drop)
+                self.assertEqual(read_order("stop picking apples", orders, model("3", "yes", who=who)), order)
+        self.assertEqual(read_order("grab apples", orders, model("1", "yes", who="other")), "farm")
+
+    def test_the_words_of_an_order_name_its_routine(self):
+        routines, orders = dict(farm="한가할 때 사과 모으기"), dict(farm=["사과 따기", "따"])
+        for given, want in ((None, ("", "")), (orders, ("drop", "farm"))):
+            self.assertEqual(read_routine("그만 따", routines, model(drop="stop"), ("farm",), given), want)
 
     def test_a_doubtful_line_is_not_a_no(self):
         self.assertEqual(read_routine("no apples left", ROUTINES, model(drop="unsure"), ("apples",)), ("ask", "apples"))
@@ -142,6 +157,30 @@ class TalkTest(unittest.TestCase):
         self.keep()
         got = self.say("no more apples, follow me", model("3", "yes", drop="stop", line="Fine."), orders=orders, routines=ROUTINES)
         self.assertEqual((got["order"], got["routines"]), ("follow", []))
+
+    def test_stop_talking_and_do_it_keeps_the_routine(self):
+        same = dict(farm="pick apples when free")
+        self.say("from now on pick apples", model(keep="yes"), routines=same)
+        got = self.say("stop talking and pick apples", model("1", "yes", drop="stop"), orders=ORDERS, routines=same)
+        self.assertEqual((got["order"], got["routines"]), ("farm", ["farm"]))
+
+    def test_a_routine_agreed_anew_may_be_asked_about_anew(self):
+        enough = model(drop="unsure", line="Shall I stop picking apples?")
+        for _ in range(2):
+            self.keep()
+            self.assertEqual(self.say("no apples left", enough, routines=ROUTINES)["line"], "Shall I stop picking apples?")
+            self.assertEqual(self.say("yes", model(line="All right."), routines=ROUTINES)["routines"], [])
+
+    def test_a_yes_to_remembering_the_player_is_no_routine(self):
+        keep = model(keep="yes", line="I will see to it.")
+        for text, kept in (("yes, remember it", []), ("응 기억해 줘", []), ("from now on pick apples", ["apples"])):
+            with self.subTest(text):
+                self.say("x", model(), forget=True)
+                memory = self.game.open[1].memory
+                asked = dict(label="hometown", value="Oslo", options=(), source=Analysis("fact", "I'm from Oslo", "hometown", "Oslo"),
+                             until=time.time() + 60)
+                memory._asked[("game", "lea", "guard")] = asked
+                self.assertEqual(self.say(text, keep, routines=ROUTINES)["routines"], kept)
 
     def test_the_game_says_what_must_be_confirmed(self):
         data = dict(orders=ORDERS, routines=ROUTINES, confirm=["farm", "apples"])

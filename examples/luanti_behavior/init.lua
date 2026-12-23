@@ -207,7 +207,11 @@ function village.say(player, text, npc)
 			self:label()
 		end
 		if mine then
-			self.routines = answer.routines or {}
+			local kept = answer.routines or {}
+			if table.indexof(self.routines, self.command) > 0 and table.indexof(kept, self.command) < 1 then
+				self.command = ""  -- called off for good: stop doing it now too
+			end
+			self.routines = kept
 			if ORDERS[answer.order or ""] then village.order(self, answer.order) end
 			self:changed()
 		end

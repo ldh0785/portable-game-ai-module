@@ -79,7 +79,7 @@ Studio 없이 프로젝트 파일에 직접 적어도 됩니다.
 
 **코딩이 어렵다면** **코딩 AI용 요청문 복사**를 눌러 쓰시는 코딩 AI에 붙여 넣으세요. 채울 곳과 바꾸면 안 되는 곳을 적은 요청문과 코드가 함께 복사됩니다. 받은 코드는 직접 실행해 확인하세요.
 
-Studio가 없다면 [행동 예제](../examples/luanti_behavior/README.md)의 코드를 참고해 `POST /act`와 `POST /say`를 부르면 됩니다.
+빈칸을 모두 채운 모습은 [Unity 예제](../examples/unity/README.md)와 [Godot 예제](../examples/godot/README.md)에서 바로 켜 볼 수 있습니다. Studio가 없다면 이 예제나 [Luanti 예제](../examples/luanti_behavior/README.md)의 코드를 참고해 `POST /act`와 `POST /say`를 부르면 됩니다.
 
 ## 4. 채팅으로 시키기
 

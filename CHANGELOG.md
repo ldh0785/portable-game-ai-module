@@ -11,6 +11,10 @@
 - 고침: `--no-think`가 Ollama에는 통하지 않아 플레이어 정보를 자주 놓치던 것(점검 문장 3/9 → 9/9). Ollama에 모델이 없으면 받는 명령을 알려 줍니다.
 - Studio가 Ollama 모델을 미리 불러오고 준비 중임을 알려 줍니다. llama.cpp 모델의 폴더 경로는 출시용 파일에 넣지 않습니다. README에 [llama.cpp로 직접 켜기](README.md#llamacpp로-직접-켜기)를 더했습니다.
 - 상황을 보고 스스로 움직이는 [NPC 행동 예제](examples/luanti_behavior/README.md)와 게임의 상황, 모듈의 판단, 실행을 함께 보여 주는 화면을 넣었습니다.
+- [Unity 6](examples/unity/README.md)와 [Godot 4](examples/godot/README.md)에서 바로 켜는 동료 NPC 예제를 넣었습니다. Studio가 만드는 두 엔진의 연결 코드를 실제 엔진에서 확인했습니다.
+- 고침: NPC가 "기억해도 될까?"라고 물은 뒤 "응 기억해 줘"라고 답하면 엉뚱한 일을 루틴으로 저장하던 것. 그만둔 루틴을 다시 시킨 뒤에는 그만둘지 묻지 않던 것.
+- 고침: "그만 따"처럼 무엇을 그만둘지 짧게 말하면 말로만 그만두고 기억해 둔 일은 계속하던 것. 기억해 둔 일을 그만두라고 해도, 마침 하던 같은 일은 끝까지 하던 것. "나 이제 낚시 끊으려고", "아버지가 그만하라셨대"처럼 NPC에게 한 말이 아닌데 그만두던 것.
+- Studio의 연결 코드가 게임을 켤 때 기억해 둔 루틴을 불러옵니다. 기본 행동은 "기다리기", "따라가기"처럼 플레이어가 부르는 말로 넣습니다.
 - **채팅으로 지시하기:** `/say`에 `orders`(지금 시킬 수 있는 일)와 `routines`(기억해 둘 수 있는 일)를 보내면 플레이어가 무엇을 시켰는지 함께 돌려줍니다. 한 번 시킨 일은 저장하지 않고, "앞으로", "기억해 둬"라고 한 일만 저장합니다. 목록에 힌트 낱말을 더할 수 있고, 대답은 인물의 말투로 합니다. `orders`나 `routines`를 보내지 않으면 예전 그대로 대사만 돌려줍니다.
 - `POST /act`: `game_ai.play` 하나로 행동 판단까지 합니다. 주인의 지시는 그 행동 규칙의 조건이 안 맞아도 따릅니다.
 - **게임마다 다른 행동과 조건:** 프로젝트의 `game`에 "방어막 켜기", "연료" 같은 것을 적으면 규칙, `/act`, 채팅 지시에서 씁니다. Studio에서는 화면에서 추가하고, 엔진별 연결 코드도 만들어 줍니다. [게임에 행동 붙이기](docs/CONNECT_KO.md) 안내를 새로 썼습니다.
@@ -23,6 +27,10 @@
 - Fixed: `--no-think` had no effect on Ollama, so details about the player were often missed (test lines read: 3/9 → 9/9). A missing Ollama model now comes with the command to download it.
 - Studio loads an Ollama model ahead of the first line and says so, and no longer puts the folder of a llama.cpp model into the file for release. The README explains [running llama.cpp yourself](README.md#running-llamacpp-yourself).
 - Added an example of [NPCs that act on what happens](examples/luanti_behavior/README.md#english), with recordings that show the situation, the decision and the result side by side.
+- Added a companion NPC for [Unity 6](examples/unity/README.md#english) and [Godot 4](examples/godot/README.md#english) that you can start right away. The connection code that Studio writes for both has now been run in the real engines.
+- Fixed: answering "yes, remember it" when a character asked to remember something about you could be kept as a routine. Fixed: a routine agreed anew was not asked about when it seemed no longer wanted.
+- Fixed: a short "stop chopping" could stop the task at hand and leave the kept routine running, calling off a kept routine left the same task going, and lines such as "I'm giving up fishing" or "my dad told me to quit" were taken as telling the character to stop.
+- The connection code from Studio loads kept routines when the game starts, and names built-in actions the way players ask for them, such as "wait here" or "follow the player".
 - **Orders in chat:** send `orders` (things to do now) and `routines` (things to keep in mind) to `/say`, and the answer names what the player asked for. A one-time order is not stored; only "from now on" or "remember to" is. Hints can be added to the lists, and the character answers in its own voice. Without `orders` or `routines` the answer is the bare line, as before.
 - `POST /act`: `game_ai.play` now also chooses actions. An order from the owner is followed even when the conditions of its rule do not match.
 - **Actions and conditions of your own:** write things like "raise the shield" or "fuel" into `game` in the project, and rules, `/act` and orders in chat can use them. In Studio you add them on screen, and it writes the connection code for your engine. New guide: [Connecting actions to your game](docs/CONNECT.md).

@@ -131,8 +131,9 @@ class Remember:
             return first + time.monotonic() - clock
 
         def job():
-            told = []
-            reader = threading.Thread(target=lambda: told.append(self._told(key, request, orders, routines, confirm, now())))
+            told, before_line = [], self._asked.get(key)
+            about_you = bool(before_line) and now() < before_line["until"]  # it just asked about the player
+            reader = threading.Thread(target=lambda: told.append(self._told(key, request, orders, routines, confirm, now(), about_you)))
             if (orders or routines) and isinstance(request.get("text"), str):  # next to the memory work, so it adds little time
                 reader.start()
             try:
@@ -179,7 +180,7 @@ class Remember:
                 for k in [k for k in store if k[0] == key]:
                     del store[k]
 
-    def _told(self, key, request, orders, routines, confirm, now):
+    def _told(self, key, request, orders, routines, confirm, now, about_you=False):
         """What the line tells the character to do: (kind for aside(), id, what it means), or None."""
         text = request["text"]
         with self._lock:
@@ -194,19 +195,22 @@ class Remember:
             if said == "no":  # "no, get some wood instead" says more than no
                 other = read_order(text, orders, self.judge.complete) if len(text.split()) > 1 else ""
                 return ("order", other, meaning(orders[other])) if other and other != name else ("leave", name, task, _LEFT[kind])
-        return self._read(key, text, orders, routines, confirm, now, asked)
+        return self._read(key, text, orders, routines, confirm, now, asked, about_you)
 
-    def _read(self, key, text, orders, routines, confirm, now, asked):
-        """asked: it asked about a task just now, so only a matter the game wants confirmed may bring another question."""
+    def _read(self, key, text, orders, routines, confirm, now, asked, about_you=False):
+        """asked: it asked about a task just now, so only a matter the game wants confirmed may bring another question.
+        about_you: it asked about the player just now, so "yes, remember it" is no routine unless it names one."""
         if routines:
-            what, name = read_routine(text, routines, self.judge.complete, self.kept(key, routines))
+            what, name = read_routine(text, routines, self.judge.complete, self.kept(key, routines), orders)
             if what == "drop" and name in confirm:
                 return "ask_drop", name, meaning(routines[name])
             if what == "drop":  # "never mind the dishes, watch the door" is two things in one line
                 order = read_order(text, orders, self.judge.complete)
+                if order and order == name:  # "stop talking and chop some wood" wants the task done
+                    return "order", order, meaning(orders[order])
                 both = order not in ("", "stop", name, *confirm) and mentions(full(orders[order]), text)
                 return ("drop_routine", name, meaning(routines[name]), *([order] if both else ()))
-            if what == "keep":
+            if what == "keep" and (not about_you or mentions(full(routines[name]), text)):
                 return "keep_routine", name, meaning(routines[name])
         else:
             what = ""
@@ -218,7 +222,7 @@ class Remember:
         if what == "ask" and order and not mentions(full(orders[order]), text):
             order = ""  # "that is plenty of apples" is about the routine, not an order to stop everything
         kept = self.kept(key, routines) if order == "stop" else ()
-        if kept and wonders(kept[-1]) and not any(mentions(full(v), text) for k, v in orders.items() if k != order):
+        if kept and wonders(kept[-1]) and not any(mentions(full(v), text) for k, v in orders.items() if k not in (order, *kept)):
             # It stops, and would go back to the routine at once. "Stop following me" is about something else.
             return "ask_drop", kept[-1], meaning(routines[kept[-1]]), order
         if order in confirm:
@@ -461,6 +465,7 @@ class Remember:
                 if kind in ("keep_routine", "drop_routine"):
                     with self.service.lock:
                         self.chat.set_routine(key, name, kind == "keep_routine")
+                    self._wondered.pop((key, name), None)  # agreed anew, so it may ask anew
             if ask and asking and result["answer"] == line and "saved" not in ask:
                 result = dict(result, ask={k: ask[k] for k in ("label", "value", "options") if k in ask})
                 if seen:

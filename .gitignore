@@ -12,3 +12,12 @@ __pycache__/
 *.safetensors
 bin/
 obj/
+.godot/
+examples/unity/Library/
+examples/unity/Temp/
+examples/unity/Logs/
+examples/unity/UserSettings/
+examples/unity/Build/
+examples/unity/*.csproj
+examples/unity/*.sln*
+examples/unity/Packages/packages-lock.json

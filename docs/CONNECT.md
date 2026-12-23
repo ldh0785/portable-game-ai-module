@@ -79,7 +79,7 @@ Blank 3 is called again every half second. If the action is already running, let
 
 **Not a programmer?** Press **코딩 AI용 요청문 복사** (Copy a request for a coding AI) and paste it into the coding assistant you use. It holds the code, what to fill in and what must not be changed. Run and check what you get back.
 
-Without Studio, follow the code of the [behavior example](../examples/luanti_behavior/README.md#english) and call `POST /act` and `POST /say`.
+The [Unity](../examples/unity/README.md#english) and [Godot](../examples/godot/README.md#english) examples show the code with every blank filled in, ready to run. Without Studio, follow one of these or the [Luanti one](../examples/luanti_behavior/README.md#english) and call `POST /act` and `POST /say`.
 
 ## 4. Orders in chat
 

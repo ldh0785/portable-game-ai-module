@@ -59,6 +59,7 @@
 - `orders`는 지금 시킬 수 있는 일, `routines`는 기억해 두게 할 수 있는 일입니다. 모듈은 이 목록에 있는 것만 돌려줍니다. `routines`의 이름은 행동 이름이나 행동 규칙의 `id`입니다.
 - **힌트:** 목록의 첫 글은 무슨 일인지, 뒤는 플레이어가 그 일을 부를 때 쓸 만한 낱말입니다. 놓치는 말이 있으면 힌트를 더하세요.
 - **저장은 "앞으로", "매일", "기억해 둬"처럼 말했을 때만** 합니다. 지울 때는 그 일을 직접 가리켜야 합니다. "이제 됐어"처럼 그냥 멈추라고 하면, 멈추면서 루틴도 그만둘지 묻습니다.
+- 기억해 둔 일이 답의 `routines`에서 빠지면, 게임은 **지금 하던 같은 일도 멈춰야** 합니다. 모듈은 지금 무엇을 하는 중인지 모릅니다.
 - 이 예제는 **주인이 한 말에만** 목록을 붙입니다. 다른 플레이어가 시키면 대화만 합니다.
 - 같은 일을 세 번째 시키면 하면서 "앞으로 알아서 할까?" 하고 한 번 묻습니다.
 - 말을 잘못 알아들을 수 있습니다. 되돌릴 수 없는 일(아이템 버리기, 돈 쓰기)은 `"confirm": ["이름"]`으로 보내면 NPC가 먼저 확인합니다. 게임에서도 한 번 더 확인하세요.
@@ -150,6 +151,7 @@ With each line, the game sends what the player may ask for.
 - `orders` are things to do now, `routines` are things that can be kept in mind. The module only returns names from these lists. A name in `routines` is an action or the `id` of a behavior rule.
 - **Hints:** the first text says what the task is, the others are words your players may use for it. When a line is missed, add a hint.
 - A routine is **kept only when the player says so**, with words such as "from now on", "every day" or "remember". To remove one, the line has to name it. After a plain "stop", he stops and asks whether to drop the routine too.
+- When a kept task is gone from `routines` in the answer, the game should **stop doing that task now too**. The module does not know what the NPC is doing.
 - This example sends the lists **only with the owner's lines**. Anyone else can just talk.
 - When the same order comes for the third time, he does it and asks once whether to do it by himself from now on.
 - A line can be misread. For anything that cannot be undone, such as dropping items or spending money, send `"confirm": ["name"]` and the NPC asks first. Check once more in the game too.

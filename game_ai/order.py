@@ -52,7 +52,8 @@ _WANTED = (
     ("가게 닫기", "슬슬 가게 닫을까?", "yes"), ("water the roses", "water the beans", "no"),
     ("play the flute", "who taught you the flute?", "no"), ("우유 짜기", "우유 좀 짜 줄래?", "yes"),
     ("water the roses", "mum said to water the roses", "no"), ("가게 닫기", "가게 닫지 마", "no"),
-    ("play the flute", "my sister says you should play the flute", "no"), ("우유 짜기", "우유 짤 데가 있어?", "no"))
+    ("play the flute", "my sister says you should play the flute", "no"), ("우유 짜기", "우유 짤 데가 있어?", "no"),
+    ("하던 일 멈추기", "나 우유 좀 그만 마셔야지", "no"), ("stop the current task", "stop it with that flute", "yes"))
 # Without one of these words a line is done once. Calling a routine off needs no word list: see mentions().
 _KEEP = re.compile(r"앞으로|이제부터|지금부터|오늘부터|항상|언제나|늘\b|매일|매번|마다\b|평소|기억|외워|명심|잊지|까먹지|"
                    r"\bfrom (?:now|today|here) on|\balways\b|\bevery|\beach\b|\bwhenever\b|\bremember\b|\bkeep in mind\b|\bforget\b|\banytime\b", re.I)
@@ -70,7 +71,7 @@ _OFF = (
     "stop: the player tells the character to stop doing it, or says that it no longer has to be done.\n"
     "unsure: the player gives no such word, but says that the thing is gone, finished, enough or no longer wanted, so the task may "
     "have become pointless.\n"
-    "no: anything else, such as a remark, a question, a story, praise, doing it now, or stopping something else.\n"
+    "no: anything else, such as a remark, a question, a story, praise, doing it now, stopping something else, or the player's own habit.\n"
     "Reply stop, unsure or no only.")
 _OFFS = (
     ("가게 닫기", "이제 가게 안 닫아도 돼", "stop"), ("water the roses", "the roses have no more thorns", "no"),
@@ -78,7 +79,18 @@ _OFFS = (
     ("우유 짜기", "우유는 됐어, 그만 짜", "stop"), ("play the flute", "when did you stop playing the flute?", "no"),
     ("water the roses", "it rained all night, the roses are soaked", "unsure"), ("play the flute", "quit it with the flute", "stop"),
     ("가게 닫기", "가게 그만 구경하고 가자", "no"), ("우유 짜기", "우유는 이만하면 충분한데", "unsure"),
-    ("우유 짜기", "오늘 우유 맛이 좋네", "no"))
+    ("우유 짜기", "오늘 우유 맛이 좋네", "no"), ("우유 짜기", "나 우유 좀 그만 마셔야지", "no"),
+    ("play the flute", "how long until you stop playing the flute?", "no"))
+# "I should quit fishing" is no order to quit, so a line that reads like one is asked about once more.
+_WHO = (
+    "A player says a line to a game character. The line is about stopping something. Who is to stop?\n"
+    "you: the player tells or allows the character to stop. A line that names nobody is a command to the character.\n"
+    "other: the player speaks of their own habit, plan or wish, passes on what someone said, tells about someone else, or only asks a question.\n"
+    "Reply you or other only.")
+_WHOSE = (
+    ("우유 그만 짜", "you"), ("나 요즘 우유 끊는 중이야", "other"), ("you can put the flute away now", "you"), ("i ought to quit playing the flute", "other"),
+    ("엄마가 가게 그만 열래", "other"), ("이제 가게 안 닫아도 돼", "you"), ("no more roses, please", "you"), ("my uncle stopped growing roses", "other"),
+    ("우유 짜는 건 언제쯤 그만둬?", "other"), ("야 그만 좀 해", "you"), ("why did you stop playing?", "other"), ("i want you to stop playing", "you"))
 # What the character asked back about a task, and how the player's next line settles it.
 _SETTLE = ("A game character asked a player a question. Read the player's reply. yes = they want what the character asked about, "
            "also when they say it in other words. no = they do not want it, or it should stay as it is. other = they talk about something else. "
@@ -157,22 +169,28 @@ def _answer(system, turns, task, text, complete):
                              shape.format(task, text)))).strip().casefold()
 
 
+def _told_off(text, complete):
+    """The line tells this character to stop, and is not about the player or someone else stopping."""
+    turns = [(f"Player: {line}", said) for line, said in _WHOSE]
+    return not str(complete(_ask(_WHO, turns, f"Player: {text}"))).strip().casefold().startswith("other")
+
+
 def _yes(system, turns, task, text, complete):
     return _answer(system, turns, task, text, complete).startswith("yes")
 
 
-def read_routine(text, routines, complete, kept=()):
+def read_routine(text, routines, complete, kept=(), orders=None):
     """("keep", id) when the player wants one of these done from now on, ("drop", id) when a kept one is
     called off by name, ("ask", id) when the line leaves open whether a kept one is still wanted, or ("", "").
-    Most lines need no model call."""
+    orders: the words of an order with the id of a routine name that routine too. Most lines need no model call."""
     if not routines or not isinstance(text, str):
         return "", ""
     routines = {k: full(v) for k, v in routines.items()}
     try:
-        named = {k: v for k, v in routines.items() if k in kept and mentions(v, text)}
+        named = {k: v for k, v in routines.items() if k in kept and (mentions(v, text) or k in (orders or ()) and mentions(full(orders[k]), text))}
         name = next(iter(named), "") if len(named) < 2 else _which(named, text, complete)
         said = _answer(_OFF, _OFFS, routines[name], text, complete) if name else ""
-        if said.startswith(("stop", "unsure")):
+        if said.startswith("unsure") or said.startswith("stop") and _told_off(text, complete):
             return "drop" if said.startswith("stop") else "ask", name
         name = _which(routines, text, complete) if _KEEP.search(text) else ""
         if name and _yes(_LASTING, _LASTINGS, routines[name], text, complete):
@@ -196,7 +214,7 @@ def read_answer(text, asked, task, complete):
 
 
 def read_order(text, orders, complete):
-    """The id of the order in this line, or "". Two short model calls at most; a failed call means ""."""
+    """The id of the order in this line, or "". Two short model calls at most, three for "stop"; a failed call means ""."""
     ids = list(orders)
     if not ids or not isinstance(text, str) or not text.strip():
         return ""
@@ -207,7 +225,8 @@ def read_order(text, orders, complete):
         n = int(said[1]) if said else 0
         if not 0 < n <= len(ids):
             return ""
-        sure = _yes(_NOW, _WANTED, orders[ids[n - 1]], text, complete)
+        name = ids[n - 1]
+        sure = _yes(_NOW, _WANTED, orders[name], text, complete) and (name != "stop" or _told_off(text, complete))
     except (OSError, ValueError):
         return ""
-    return ids[n - 1] if sure else ""
+    return name if sure else ""

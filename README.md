@@ -97,7 +97,7 @@ python examples/chatbot/chat.py
 
 게임 화면은 Apache-2.0이 아니며 각 게임의 조건을 따릅니다: [출처와 이용 조건](docs/images/CREDITS.md). 이 프로젝트는 두 게임과 제휴 관계가 없습니다.
 
-바로 해 볼 수 있는 게임 예제는 [Luanti 상점 주인](examples/luanti_shop/README.md), [스스로 움직이는 NPC](examples/luanti_behavior/README.md), [Stendhal 마을 사람들](examples/stendhal/README.md)이고, 자세한 설명은 [이식 가이드](docs/PORTING_KO.md#플레이어를-기억하는-npc)에 있습니다.
+바로 해 볼 수 있는 게임 예제는 [Luanti 상점 주인](examples/luanti_shop/README.md), [스스로 움직이는 NPC](examples/luanti_behavior/README.md), [Unity](examples/unity/README.md)·[Godot 동료 NPC](examples/godot/README.md), [Stendhal 마을 사람들](examples/stendhal/README.md)이고, 자세한 설명은 [이식 가이드](docs/PORTING_KO.md#플레이어를-기억하는-npc)에 있습니다.
 
 모델이 말을 잘못 알아들을 때가 있으니 저장은 승인 방식(기본값)을 권합니다. 아이템, 값, 보상은 항상 게임 서버가 정하고 다시 확인하세요.
 
@@ -463,7 +463,7 @@ Ollama 대신 [llama.cpp](https://github.com/ggml-org/llama.cpp)를 써도 됩�
 | `game_ai/` | 모듈 본체 (위 표). `game_ai/rules/` 는 언어별 검사 규칙과 기본 문구 JSON |
 | `cases/` | 언어와 상관없는 공통 시험 사례 JSON ([형식](docs/RULES.md)), 시험 질문용 합성 마을 자료 `cases/probe_world/` |
 | `tests/` | 시험. `python -m unittest discover -s tests -t .` |
-| `examples/` | [NPC 프로젝트 파일](examples/npc/my-game.ko.json), [챗봇](examples/chatbot/chat.py), [성격별 대화](examples/personas/README.md), [합성 게임 자료](examples/data/), [Node.js 연동](examples/node/bridge.mjs), [Node.js 실시간 대화](examples/node/live.mjs), [Luanti 모드](examples/luanti/init.lua), [Luanti 상점 주인 완성 예제](examples/luanti_shop/README.md), [스스로 움직이는 NPC](examples/luanti_behavior/README.md), [Stendhal 마을 사람들](examples/stendhal/README.md) |
+| `examples/` | [NPC 프로젝트 파일](examples/npc/my-game.ko.json), [챗봇](examples/chatbot/chat.py), [성격별 대화](examples/personas/README.md), [합성 게임 자료](examples/data/), [Node.js 연동](examples/node/bridge.mjs), [Node.js 실시간 대화](examples/node/live.mjs), [Unity](examples/unity/README.md)·[Godot 동료 NPC](examples/godot/README.md), [Luanti 모드](examples/luanti/init.lua), [Luanti 상점 주인 완성 예제](examples/luanti_shop/README.md), [스스로 움직이는 NPC](examples/luanti_behavior/README.md), [Stendhal 마을 사람들](examples/stendhal/README.md) |
 | `docs/` | [게임에 행동 붙이기](docs/CONNECT_KO.md), [이식 가이드](docs/PORTING_KO.md), [요청 형식](docs/PROTOCOL.md), [규칙 파일](docs/RULES.md), [검사기와 행동 분리](docs/ACTIONS.md), [모델 조정](docs/TUNING_KO.md), [검토 기록](docs/history/). Studio 설명은 [문서](#문서)에 |
 | `scripts/` | 배포용 ZIP·PYZ 만들기 (`python scripts/build_portable.py` → `dist/`) |
 | [CHANGELOG.md](CHANGELOG.md) | 버전별 변경 |
@@ -622,7 +622,7 @@ What players say goes to `/say` and the situation to `/act`, on one server. You 
 
 The game recordings are not under Apache-2.0; they keep the terms of each game: [credits and terms](docs/images/CREDITS.md#english). This project is not affiliated with either game.
 
-The [Luanti shopkeeper](examples/luanti_shop/README.md#english), the [NPCs that act on their own](examples/luanti_behavior/README.md#english) and the [people of Stendhal](examples/stendhal/README.md#english) are game examples you can try right away. Details are in the [porting guide](docs/PORTING.md#an-npc-that-remembers-the-player).
+The [Luanti shopkeeper](examples/luanti_shop/README.md#english), the [NPCs that act on their own](examples/luanti_behavior/README.md#english), the companion in [Unity](examples/unity/README.md#english) and [Godot](examples/godot/README.md#english) and the [people of Stendhal](examples/stendhal/README.md#english) are game examples you can try right away. Details are in the [porting guide](docs/PORTING.md#an-npc-that-remembers-the-player).
 
 Models sometimes misread a line, so keep saving on approval, the default. Items, prices and rewards must always be decided and checked again by the game server.
 
@@ -988,7 +988,7 @@ To ship it with your game, include `llama-server`, the model file, `game_ai` and
 | `game_ai/` | The module (table above). `game_ai/rules/` holds check rules and default lines per language as JSON |
 | `cases/` | Language-neutral shared test cases ([format](docs/RULES.md)) and the made-up town for probe questions, `cases/probe_world/` |
 | `tests/` | Tests: `python -m unittest discover -s tests -t .` |
-| `examples/` | [NPC project file](examples/npc/my-game.en.json), [chat bot](examples/chatbot/chat.py), [personas](examples/personas/README.md#english), [made-up game data](examples/data/), [Node.js bridge](examples/node/bridge.mjs), [Node.js live dialogue](examples/node/live.mjs), [Luanti mod](examples/luanti/init.lua), [complete Luanti shopkeeper](examples/luanti_shop/README.md#english), [NPCs that act on their own](examples/luanti_behavior/README.md#english), [people of Stendhal](examples/stendhal/README.md#english) |
+| `examples/` | [NPC project file](examples/npc/my-game.en.json), [chat bot](examples/chatbot/chat.py), [personas](examples/personas/README.md#english), [made-up game data](examples/data/), [Node.js bridge](examples/node/bridge.mjs), [Node.js live dialogue](examples/node/live.mjs), [Unity](examples/unity/README.md#english) and [Godot companion](examples/godot/README.md#english), [Luanti mod](examples/luanti/init.lua), [complete Luanti shopkeeper](examples/luanti_shop/README.md#english), [NPCs that act on their own](examples/luanti_behavior/README.md#english), [people of Stendhal](examples/stendhal/README.md#english) |
 | `docs/` | [Connecting actions](docs/CONNECT.md), [porting guide](docs/PORTING.md), [inventory and trade](docs/TRADE.md), [request format](docs/PROTOCOL.md), [rule files](docs/RULES.md), [checkers and action turns](docs/ACTIONS.md), [tuning](docs/TUNING.md), [review records (Korean)](docs/history/). Studio guides are under [Documents](#documents) |
 | `scripts/` | Builds the ZIP and PYZ (`python scripts/build_portable.py` → `dist/`) |
 | [CHANGELOG.md](CHANGELOG.md) | Changes per version |
