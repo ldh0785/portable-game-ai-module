@@ -4,7 +4,7 @@
 
 모듈과 Studio 분리 / The module and Studio are now separate
 
-- 이 저장소에는 게임 안에서 도는 모듈만 둡니다. 편집기 Portable AI Studio는 설치해서 쓰는 Windows 프로그램으로 따로 판매합니다(출시 준비 중). 설명은 두 가지 모두 여기에 있습니다. 쉬운 버전만 담은 무료 데모도 있습니다.
+- 이 저장소에는 게임 안에서 도는 모듈만 둡니다. 편집기 Portable AI Studio는 설치해서 쓰는 Windows 프로그램으로 따로 판매합니다(출시 준비 중). 설명은 두 가지 모두 여기에 있습니다. 쉬운 버전만 담은 무료 데모도 준비 중입니다.
 - `python -m game_ai.play 프로젝트.json`: Studio에서 저장한 파일로 `/say`에 대답합니다. 완성한 게임에는 Studio가 필요 없습니다.
 - 바로 켤 수 있는 [프로젝트 파일 예시](examples/npc/my-game.ko.json)를 넣고, README를 모듈 먼저 읽도록 다시 구성했습니다. Studio는 별도 제품으로 따로 소개합니다.
 - 고침: 모델을 불러오는 데 제한 시간보다 오래 걸리면 Ollama가 끝없이 처음부터 다시 불러오던 것. 이제 켤 때 미리 불러오고, 오래 걸려도 끊지 않고 기다립니다.
@@ -16,7 +16,7 @@
 - **게임마다 다른 행동과 조건:** 프로젝트의 `game`에 "방어막 켜기", "연료" 같은 것을 적으면 규칙, `/act`, 채팅 지시에서 씁니다. Studio에서는 화면에서 추가하고, 엔진별 연결 코드도 만들어 줍니다. [게임에 행동 붙이기](docs/CONNECT_KO.md) 안내를 새로 썼습니다.
 - **필요할 때만 되묻기:** 저장한 루틴이 아직 필요한지 애매하면 지우지 않고 묻습니다. `confirm`에 적은 일은 먼저 확인하고, 같은 일을 세 번째 시키면 앞으로 알아서 할지 한 번 묻습니다.
 - `game_ai.studio`의 `character`, `preview`, `validate`는 `game_ai.project`로 옮겼습니다. 평가와 튜닝 추천은 Studio에 있습니다.
-- This repository now holds only the module that runs inside your game. The editor, Portable AI Studio, is a Windows program sold separately (release in preparation); its documentation stays here. A free demo holds the Easy version.
+- This repository now holds only the module that runs inside your game. The editor, Portable AI Studio, is a Windows program sold separately (release in preparation); its documentation stays here. A free demo with the Easy version is in preparation.
 - `python -m game_ai.play project.json` answers `/say` with a file saved in Studio, so a finished game does not need Studio.
 - Added a [project file you can run right away](examples/npc/my-game.en.json). The README now starts with the module and introduces Studio as a separate product.
 - Fixed: when loading a model took longer than the time limit, Ollama started over forever. The model is now loaded at startup, and a slow load is waited for.

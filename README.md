@@ -467,7 +467,7 @@ Ollama 대신 [llama.cpp](https://github.com/ggml-org/llama.cpp)를 써도 됩�
 
 > **Studio는 따로 판매하는 Windows 프로그램이며 이 저장소에 들어 있지 않습니다(출시 준비 중).** 모듈은 Studio 없이도 모두 쓸 수 있습니다.
 
-먼저 써 보려면 [무료 데모](https://github.com/ldh0785/portable-game-ai-module/releases)를 받으세요. 쉬운 버전으로 NPC를 2명까지 만들어 게임에 붙여 볼 수 있고, 대화 횟수와 기간에는 제한이 없습니다. 완성한 게임에 넣을 출시용 파일은 정식판에서 저장합니다. 만든 것은 정식판에서 그대로 이어집니다.
+먼저 써 볼 수 있는 무료 데모를 준비 중입니다. 쉬운 버전으로 NPC를 2명까지 만들어 게임에 붙여 볼 수 있고, 대화 횟수와 기간에는 제한이 없습니다. 완성한 게임에 넣을 출시용 파일은 정식판에서 저장합니다. 만든 것은 정식판에서 그대로 이어집니다.
 
 위의 예시 파일을 손으로 고치는 대신 화면에서 만드는 편집기입니다. "무뚝뚝한 대장장이 할아버지"처럼 한 줄만 적으면 NPC가 만들어지고, 옆에서 바로 말을 걸어 보고, Unity(C#), Godot, Node.js, Python, Java용 코드를 복사해 게임에 붙입니다.
 
@@ -979,7 +979,7 @@ Pass only actions the game server allows. Before running one, check the current 
 
 > **Studio is a Windows program sold separately and is not in this repository (release in preparation).** The module does everything without it.
 
-To try it first, get the [free demo](https://github.com/ldh0785/portable-game-ai-module/releases). It has the Easy version with room for 2 characters that you can connect to your game, and no limit on time or talk. The file for a finished game is saved with the full version. What you make carries over to the full version.
+A free demo to try first is in preparation. It has the Easy version with room for 2 characters that you can connect to your game, and no limit on time or talk. The file for a finished game is saved with the full version. What you make carries over to the full version.
 
 It is an editor for making the example file above on a screen instead of by hand. Describe an NPC in one line, such as "a gruff but kind old blacksmith", talk to them on the spot, and copy code for Unity (C#), Godot, Node.js, Python or Java into your game.
 
