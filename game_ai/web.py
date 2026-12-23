@@ -193,6 +193,8 @@ def main(argv=None):
         service.close()
         parser.error(str(e))
     server = make_server(service, args.host, args.port, token, live)
+    if model and model.local:
+        model.load_later()
     try:
         server.serve_forever()
     except KeyboardInterrupt:

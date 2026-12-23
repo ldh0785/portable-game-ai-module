@@ -14,8 +14,9 @@ import json
 import os
 import re
 import ssl
-from dataclasses import dataclass
-from http.client import HTTPConnection, HTTPSConnection
+import threading
+from dataclasses import dataclass, replace
+from http.client import HTTPConnection, HTTPException, HTTPSConnection
 from urllib.parse import urlsplit
 
 # name: (url, environment variable holding the key or "")
@@ -35,6 +36,9 @@ PRESETS = {
 }
 LIMIT = 65536  # response bytes
 CLAUDE_VERSION = "2023-06-01"
+OLLAMA = 11434  # its port
+LOADING = 900  # seconds a local server may take to read a model from a slow disk
+_loads, _loads_lock = set(), threading.Lock()
 _THINK = re.compile(r"<think>.*?</think>\s*", re.S)
 
 
@@ -135,8 +139,11 @@ class ChatModel:
             body["temperature"] = self.temperature
         if self.top_p is not None:
             body["top_p"] = self.top_p
-        if self.reasoning:  # OpenAI, Gemini and other OpenAI-compatible APIs
-            body["reasoning_effort"] = self.reasoning
+        reasoning = self.reasoning
+        if not reasoning and self.no_think and self.local and urlsplit(self.url).port == OLLAMA:
+            reasoning = "none"  # Ollama ignores chat_template_kwargs
+        if reasoning:  # OpenAI, Gemini and other OpenAI-compatible APIs
+            body["reasoning_effort"] = reasoning
         if self.no_think:  # llama.cpp, vLLM and similar chat templates
             body["chat_template_kwargs"] = {"enable_thinking": False}
         return body, ({"Authorization": "Bearer " + key} if key else {})
@@ -151,7 +158,44 @@ class ChatModel:
         body, headers = self._request(messages)
         self._post(dict(body, max_tokens=1), headers)
 
+    def load(self):
+        """Wait until a local server has the model in memory, however slow the disk.
+
+        Ollama loads on the first request and starts over when that request hangs up. With a
+        normal timeout a slow load would never finish. The second request is as long as a real
+        turn: after "Hi" alone the first real one still took 12 s on Ollama 0.40, now 0.2 s."""
+        patient = replace(self, timeout=LOADING, tokens=16)
+        for system in ("", "You are a character in a game. " * 60):
+            patient._send(*patient._request([("system", system)] * bool(system) + [("user", "Hello there!")]))
+
+    def load_later(self):
+        """Start load() in the background, once at a time."""
+        key = self.url, self.model
+        with _loads_lock:
+            if key in _loads:
+                return
+            _loads.add(key)
+
+        def run():
+            try:
+                self.load()
+            except (OSError, ValueError, HTTPException):
+                pass  # the next request that times out tries again
+            finally:
+                with _loads_lock:
+                    _loads.discard(key)
+
+        threading.Thread(target=run, name="model load", daemon=True).start()
+
     def _post(self, body, headers):
+        try:
+            return self._send(body, headers)
+        except TimeoutError:
+            if self.local:
+                self.load_later()
+            raise
+
+    def _send(self, body, headers):
         parts = urlsplit(self.url)
         path = (parts.path or "/") + ("?" + parts.query if parts.query else "")
         if parts.scheme == "https":
@@ -188,7 +232,7 @@ class ChatModel:
             else:
                 message = data["choices"][0]["message"]
                 text = message.get("content") or ""
-                reasoned = bool(message.get("reasoning_content"))
+                reasoned = bool(message.get("reasoning_content") or message.get("reasoning"))
         except (AttributeError, IndexError, KeyError, TypeError):
             raise ValueError("unexpected response shape") from None
         text = strip_thinking(str(text))

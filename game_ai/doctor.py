@@ -25,6 +25,7 @@ from http.client import HTTPException
 from pathlib import Path
 
 from .memory_flow import analyze
+from .model import OLLAMA
 from .web import add_options, build_model, memory_options
 
 LONG = 2300  # words of filler; with a system text this is about what one memory turn may need
@@ -46,6 +47,9 @@ def model_advice(error, model):
         return ("키가 거절됐습니다. --key-env 가 가리키는 환경 변수의 값을 확인하세요.",
                 "The key was refused. Check the environment variable named by --key-env.")
     if status == 404:
+        if model.local and f":{OLLAMA}/" in model.url:
+            return (f"Ollama에 {model.model} 모델이 없습니다. 먼저 받으세요: ollama pull {model.model}",
+                    f"Ollama does not have the model {model.model}. Download it first: ollama pull {model.model}")
         return ("주소나 모델 이름이 틀렸습니다. 주소는 보통 /v1/chat/completions 로 끝납니다.",
                 "Wrong address or model name. The address usually ends in /v1/chat/completions.")
     if status == 429:
@@ -120,7 +124,9 @@ def checks(args):
 
     failed = (OSError, ValueError, HTTPException)
     try:
-        ask("Reply only OK.", "Ready?")  # the first call may include loading
+        if model.local:
+            model.load()  # the first call may include loading from a slow disk
+        ask("Reply only OK.", "Ready?")
         spent = ask("You are a shopkeeper. Answer in one short sentence.", "Hello!")[1]
     except failed as e:
         yield "fail", "모델 연결", "model", model_advice(e, model)

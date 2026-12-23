@@ -1,4 +1,4 @@
-"""Answers a game with a project made in Studio. No editor is needed, so it can ship with the game:
+"""Answers a game with a project file, written by hand or made in Studio. It can ship with the game:
 
     python -m game_ai.play village.json
 
@@ -13,16 +13,19 @@ from __future__ import annotations
 
 import argparse
 import json
+import locale
 import re
 import sqlite3
 import sys
 import threading
 import time
+from http.client import HTTPException
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs
 
 from . import story
+from .doctor import model_advice
 from .knowledge import decide
 from .live import Live
 from .memory import _PERSON
@@ -285,6 +288,19 @@ def make_server(project, memory, port=18770, sources=None):
     return server
 
 
+def ready(model):
+    """Load the model before the first player speaks, and tell the developer how it went."""
+    korean = str(locale.getlocale()[0]).lower().startswith("ko")
+    print("모델을 불러오는 중입니다. 처음에는 몇 분 걸릴 수 있습니다." if korean else
+          "Loading the model. The first time may take a few minutes.", flush=True)
+    try:
+        model.load()
+    except (OSError, ValueError, HTTPException) as exc:
+        print(model_advice(exc, model)[not korean], flush=True)
+    else:
+        print("준비됐습니다." if korean else "Ready.", flush=True)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Answer a game with a project file such as examples/npc/my-game.en.json.")
     parser.add_argument("project", type=Path, help="the project JSON, written by hand or saved from Studio")
@@ -299,6 +315,7 @@ def main(argv=None):
         parser.exit(1, f"{args.project}: {exc}\n")
     with server:
         print(f"http://127.0.0.1:{server.server_port}/say", flush=True)
+        threading.Thread(target=ready, args=(model_of(project["model"]),), daemon=True).start()
         try:
             server.serve_forever()
         except KeyboardInterrupt:

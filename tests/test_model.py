@@ -3,6 +3,7 @@
 import json
 import os
 import threading
+import time
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from unittest.mock import patch
@@ -56,6 +57,61 @@ class ChatModelTest(unittest.TestCase):
         fake = Fake(reply, status)
         self.addCleanup(fake.close)
         return fake
+
+    def test_a_slow_load_is_not_hung_up_on(self):
+        """Like Ollama: the first request loads the model, and hanging up cancels the load."""
+        ready, hung_up, first = threading.Event(), threading.Event(), threading.Semaphore(1)
+
+        class Loading(BaseHTTPRequestHandler):
+            def do_POST(self):
+                self.rfile.read(int(self.headers["Content-Length"]))
+                if not ready.is_set() and first.acquire(blocking=False):
+                    self.connection.settimeout(1)
+                    try:
+                        gone = self.connection.recv(1) == b""
+                    except TimeoutError:
+                        gone = False
+                    first.release()
+                    if gone:
+                        hung_up.set()
+                        return
+                    ready.set()
+                ready.wait(5)
+                data = json.dumps(openai_reply("Hello")).encode()
+                self.send_response(200)
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                try:
+                    self.wfile.write(data)
+                except OSError:
+                    pass
+
+            def log_message(self, *args):
+                pass
+
+        server = ThreadingHTTPServer(("127.0.0.1", 0), Loading)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        model = ChatModel("m", f"http://127.0.0.1:{server.server_port}/v1/chat/completions", timeout=0.3)
+        with self.assertRaises(TimeoutError):
+            model.complete([("user", "hi")])
+        self.assertTrue(hung_up.wait(2))
+        self.assertTrue(ready.wait(5), "nobody waited for the load")
+        for _ in range(20):
+            if not any(t.name == "model load" for t in threading.enumerate()):
+                break
+            time.sleep(0.05)
+        self.assertEqual(model.complete([("user", "hi")]), "Hello")
+
+    def test_no_think_reaches_ollama(self):
+        def effort(**options):
+            return ChatModel.preset("ollama", "m", **options)._request([("user", "hi")])[0].get("reasoning_effort")
+
+        self.assertEqual(effort(no_think=True), "none")
+        self.assertEqual(effort(no_think=True, reasoning="low"), "low")
+        self.assertIsNone(effort())
+        self.assertNotIn("reasoning_effort", ChatModel("m", no_think=True)._request([("user", "hi")])[0])
 
     def test_openai_style_with_key_from_environment(self):
         fake = self.serve(openai_reply("<think>hmm</think>\n안녕하세요."))

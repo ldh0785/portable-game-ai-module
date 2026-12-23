@@ -17,7 +17,6 @@ from .model import ChatModel
 from .speech import Dialogue, Persona, clean
 
 FORMAT = "game-ai-studio/1"
-OLLAMA = 11434
 
 
 def require(ok, message="프로젝트 형식이 잘못되었습니다."):
@@ -133,8 +132,7 @@ def model_of(config):
     # No user-supplied hosts, paths, secrets or environment variable names.
     return ChatModel(config["name"], f"http://127.0.0.1:{config['port']}/v1/chat/completions",
                      tokens=config["tokens"], temperature=config["temperature"],
-                     no_think=config["no_think"], timeout=60,
-                     reasoning="none" if config["no_think"] and config["port"] == OLLAMA else "")
+                     no_think=config["no_think"], timeout=60)
 
 
 def ask(config, messages):

@@ -28,6 +28,8 @@ Gemma 4 E4B를 연결한 Luanti 5.18.1 실제 게임 화면입니다([출처와 
    python -m game_ai.play examples/npc/my-game.ko.json
    ```
 
+   모델을 불러온 뒤 **준비됐습니다**가 나올 때까지 기다립니다. 디스크 속도에 따라 1분 넘게 걸리기도 합니다.
+
 3. **말 걸기** — 다른 터미널에서 NPC에게 말을 보냅니다. 게임도 이렇게 세 가지만 보내면 됩니다.
 
    ```sh
@@ -51,6 +53,7 @@ NPC의 대사가 글자 그대로 돌아옵니다. `npc=돌쇠`로 바꾸면 같
 - 권장 모델 Gemma 4 E4B는 그래픽 메모리 약 6GB를 씁니다.
 - NPC가 "모를 때 하는 말"만 한다면 모델이 켜져 있는지, `model`의 이름과 포트가 맞는지 보세요.
 - Windows PowerShell에서는 `curl` 대신 `curl.exe`를 쓰세요. 한글이 깨지면 `Invoke-RestMethod http://127.0.0.1:18770/say -Method Post -Body @{npc="모아"; player="lea"; text="안녕하세요!"}`로 보냅니다.
+- Ollama는 5분 동안 대화가 없으면 모델을 내리고, 다음 말에서 다시 불러옵니다. 계속 올려 두려면 환경 변수 `OLLAMA_KEEP_ALIVE`를 `-1`로 정하고 Ollama를 다시 켜세요.
 - `/say`는 같은 컴퓨터에서만 받습니다. 다른 컴퓨터에서 부르려면 [아래 방법](#기억하는-npc-붙이기)을 쓰세요.
 
 </details>
@@ -502,6 +505,8 @@ Real footage from Luanti 5.18.1 with Gemma 4 E4B ([credits and terms](docs/image
    python -m game_ai.play examples/npc/my-game.en.json
    ```
 
+   Wait until it says **Ready.** Loading the model can take more than a minute on a slow disk.
+
 3. **Say something**: send a line to a character from another terminal. Your game sends the same three things.
 
    ```sh
@@ -525,6 +530,7 @@ The character's line comes back as plain text. Change it to `npc=Bram` and the s
 - The recommended model, Gemma 4 E4B, uses about 6 GB of graphics memory.
 - If a character only says the `fallback` line, check that the model is running and that the name and port under `model` are right.
 - In Windows PowerShell, use `curl.exe` instead of `curl`.
+- Ollama unloads the model after five minutes without talk and loads it again at the next line. To keep it loaded, set the environment variable `OLLAMA_KEEP_ALIVE` to `-1` and restart Ollama.
 - `/say` only answers programs on the same computer. To call it from another one, use [the next way](#add-an-npc-that-remembers).
 
 </details>

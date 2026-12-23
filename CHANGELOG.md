@@ -7,10 +7,14 @@
 - 이 저장소에는 게임 안에서 도는 모듈만 둡니다. 편집기 Portable AI Studio는 설치해서 쓰는 Windows 프로그램으로 따로 판매합니다(출시 준비 중). 설명은 두 가지 모두 여기에 있습니다.
 - `python -m game_ai.play 프로젝트.json`: Studio에서 저장한 파일로 `/say`에 대답합니다. 완성한 게임에는 Studio가 필요 없습니다.
 - 바로 켤 수 있는 [프로젝트 파일 예시](examples/npc/my-game.ko.json)를 넣고, README를 모듈 먼저 읽도록 다시 구성했습니다. Studio는 별도 제품으로 따로 소개합니다.
+- 고침: 모델을 불러오는 데 제한 시간보다 오래 걸리면 Ollama가 끝없이 처음부터 다시 불러오던 것. 이제 켤 때 미리 불러오고, 오래 걸려도 끊지 않고 기다립니다.
+- 고침: `--no-think`가 Ollama에는 통하지 않아 플레이어 정보를 자주 놓치던 것(점검 문장 3/9 → 9/9). Ollama에 모델이 없으면 받는 명령을 알려 줍니다.
 - `game_ai.studio`의 `character`, `preview`, `validate`는 `game_ai.project`로 옮겼습니다. 평가와 튜닝 추천은 Studio에 있습니다.
 - This repository now holds only the module that runs inside your game. The editor, Portable AI Studio, is a Windows program sold separately (release in preparation); its documentation stays here.
 - `python -m game_ai.play project.json` answers `/say` with a file saved in Studio, so a finished game does not need Studio.
 - Added a [project file you can run right away](examples/npc/my-game.en.json). The README now starts with the module and introduces Studio as a separate product.
+- Fixed: when loading a model took longer than the time limit, Ollama started over forever. The model is now loaded at startup, and a slow load is waited for.
+- Fixed: `--no-think` had no effect on Ollama, so details about the player were often missed (test lines read: 3/9 → 9/9). A missing Ollama model now comes with the command to download it.
 - `character`, `preview` and `validate` moved from `game_ai.studio` to `game_ai.project`. Evaluation and tuning advice are part of Studio.
 
 쉽게 시작하기 / Easy start
