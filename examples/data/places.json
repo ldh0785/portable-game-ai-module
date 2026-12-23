@@ -1,0 +1,6 @@
+[
+ {"key": "square", "title_en": "Fernwick Square", "title_ko": "펀윅 광장", "exits": ["mill", "dock"]},
+ {"key": "mill", "title_en": "the Old Mill", "title_ko": "낡은 물레방앗간", "exits": ["square", "thornwood"]},
+ {"key": "dock", "title_en": "Reed Dock", "title_ko": "갈대 나루", "exits": ["square"]},
+ {"key": "thornwood", "title_en": "Thornwood", "title_ko": "엉겅퀴 숲", "exits": ["mill"]}
+]

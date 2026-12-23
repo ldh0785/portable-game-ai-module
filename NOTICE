@@ -1,0 +1,19 @@
+Portable Game AI
+Copyright 2026 ldh0785
+Original source: https://github.com/ldh0785/portable-game-ai-module
+
+This product includes software developed by ldh0785
+(https://github.com/ldh0785/portable-game-ai-module).
+
+Licensed under the Apache License, Version 2.0. If you redistribute this
+software or a work derived from it, keep this NOTICE file with it as
+required by section 4(d) of the License.
+
+The game recordings in docs/images (luanti_*.gif, stendhal_*.gif) are not
+covered by the Apache License. They show graphics of Minetest Game and
+Stendhal, which belong to their authors and keep their own licenses. See
+docs/images/CREDITS.md in the original source. This project is not
+affiliated with or endorsed by those games.
+
+A short credit in your documentation or credits screen, such as
+"Uses Portable Game AI by ldh0785", is appreciated but not required.

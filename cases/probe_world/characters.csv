@@ -1,0 +1,6 @@
+npc_code,name_en,name_ko,job_en,job_ko,lives_in,personality_en,personality_ko
+blacksmith,Blacksmith,대장장이,blacksmith,대장장이,forge,gruff,무뚝뚝함
+merchant,Merchant,상인,merchant,상인,market,cheerful,밝음
+sage,Sage,현자,sage,현자,library,slow,느긋함
+captain,Captain,선장,pirate captain,해적 선장,harbor,loud,호탕함
+robot,Guide Robot,안내 로봇,guide robot,안내 로봇,town_hall,precise,정확함

@@ -1,0 +1,8 @@
+{
+ "format": "game-ai-phrases/1",
+ "about": "Default lines a persona uses when it sets none. fallback: timeout or rejected answer, never a promise of a later reply. refuse: the game refused an action the model asked for.",
+ "phrases": {
+  "ko": {"fallback": "지금은 대답하기 어려워요.", "refuse": "그건 제가 해 드릴 수 없어요."},
+  "en": {"fallback": "I can't answer that right now.", "refuse": "That's not something I can do."}
+ }
+}

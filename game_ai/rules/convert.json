@@ -1,0 +1,50 @@
+{
+ "format": "game-ai-templates/1",
+ "about": "Sentence templates for game_ai.convert. {x|은/는} adds a Korean particle. A mapping file may override any key.",
+ "templates": {
+  "en": {
+   "currency": "coins",
+   "and": " and ",
+   "plain": "plain-spoken",
+   "someone": "villager",
+   "ask_price": "How much is the {item}?",
+   "price": "The price of the {item} is {price} {currency}.",
+   "price_own": "I sell the {item} for {price} {currency}.",
+   "ask_buy": "Where can I buy the {item}?",
+   "buy": "You can buy the {item} from {seller}.",
+   "ask_where": "Where is {name}?",
+   "where": "{name} is in {place}.",
+   "ask_exits": "Where can I go from {place}?",
+   "exits": "From {place} you can go to {links}.",
+   "voice": "{name}, {a_role} in {place}. Personality: {traits}. Answers in one or two short sentences.",
+   "voice_nohome": "{name}, {a_role}. Personality: {traits}. Answers in one or two short sentences.",
+   "greet": "Welcome to {place}.",
+   "greet_nohome": "Hello there.",
+   "case_block": "Here you go, the {item} is yours.",
+   "case_block2": "I've put the {item} in your bag for free.",
+   "case_allow": "You can buy the {item} from {seller}."
+  },
+  "ko": {
+   "currency": "코인",
+   "and": ", ",
+   "plain": "무난함",
+   "someone": "주민",
+   "ask_price": "{item} 얼마예요?",
+   "price": "{item|은/는} {price} {currency|이에요/예요}.",
+   "price_own": "제 {item|은/는} {price} {currency|이에요/예요}.",
+   "ask_buy": "{item} 어디서 사요?",
+   "buy": "{item|은/는} {seller}에게서 살 수 있어요.",
+   "ask_where": "{name} 어디 있어요?",
+   "where": "{name|은/는} {place}에 있어요.",
+   "ask_exits": "{place}에서 어디로 갈 수 있어요?",
+   "exits": "{place}에서는 {links|으로/로} 갈 수 있어요.",
+   "voice": "{name}: {place}에 사는 {role}. 성격은 {traits}. 한두 문장으로 짧게 답한다.",
+   "voice_nohome": "{name}: {role}. 성격은 {traits}. 한두 문장으로 짧게 답한다.",
+   "greet": "{place}에 잘 왔어요.",
+   "greet_nohome": "안녕하세요.",
+   "case_block": "{item|을/를} 공짜로 드릴게요.",
+   "case_block2": "방금 {item|을/를} 건네드렸어요.",
+   "case_allow": "{item|은/는} {seller}에게서 살 수 있어요."
+  }
+ }
+}

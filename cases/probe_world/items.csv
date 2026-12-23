@@ -1,0 +1,8 @@
+item_code,label_en,label_ko,cost,vendor,category
+iron_sword,Iron Sword,철검,150,blacksmith,weapon
+oak_shield,Oak Shield,참나무 방패,90,blacksmith,armor
+leather_armor,Leather Armor,가죽 갑옷,120,blacksmith,armor
+red_potion,Red Potion,빨간 물약,10,merchant,consumable
+walking_boots,Walking Boots,걷기 신발,40,merchant,clothing
+copper_ring,Copper Ring,구리 반지,60,merchant,accessory
+sea_charm,Sea Charm,바다 부적,30,captain,accessory

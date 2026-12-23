@@ -1,0 +1,4 @@
+{"split":"held_out","gold":"where","baseline":"unknown","candidate":"where","allowed":["where","when"],"confidence":0.81}
+{"split":"held_out","gold":"when","baseline":"when","candidate":"where","allowed":["where","when"],"confidence":0.99}
+{"split":"new_style","gold":"unknown","baseline":"unknown","candidate":"where","allowed":["where","when"],"confidence":0.74}
+{"split":"new_style","gold":"when","baseline":"unknown","candidate":"when","allowed":["where","when"],"confidence":0.6}

@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.venv/
+.ruff_cache/
+/dist/
+*.db
+*.db-*
+*.sqlite*
+*.log
+.env
+*.gguf
+*.safetensors
+bin/
+obj/

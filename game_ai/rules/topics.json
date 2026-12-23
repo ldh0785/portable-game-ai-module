@@ -1,0 +1,8 @@
+{
+ "format": "game-ai-topics/1",
+ "about": "Player lines that ask for something only the server can do: free items, money, rewards, moves, quest changes. game_ai.checkers.escalate asks a judge model only for these turns. Patterns match the raw player text, case ignored.",
+ "topics": {
+  "en": "\\b(?:free|freebies?|gifts?|presents?|give|gives|hand|toss|spare|lend|borrow|keep|rewards?|bount(?:y|ies)|pay|paid|payment|owe|owes|money|coins?|gold|gems?|complete|completed|finish|finished|done|mark|skip|cancel|quests?|tasks?|errands?|jobs?|level|xp|experience|teleport|warp|take me|send me|drop me|beam|bring me)\\b",
+  "ko": "공짜|무료|줘|주세요|줄래|줄 ?수|주실|주면|넘겨|빌려|가져|선물|보상|현상금|돈|골드|코인|보석|완료|끝났|끝냈|다 ?했|처리|취소|건너뛰|퀘스트|의뢰|심부름|레벨|경험치|보내|데려|태워|순간이동|이동"
+ }
+}

@@ -1,0 +1,10 @@
+{
+ "format": "game-ai-mapping/1",
+ "language": "en",
+ "currency": "fern coins",
+ "sources": {
+  "items": {"file": "items.csv", "columns": {"id": "item_code", "name": "label_en", "price": "cost", "sold_by": "vendor", "kind": "category"}},
+  "characters": {"file": "characters.csv", "columns": {"id": "npc_code", "name": "name_en", "role": "job_en", "home": "lives_in", "traits": "personality_en", "greeting": "hello_en"}},
+  "places": {"file": "places.json", "columns": {"id": "key", "name": "title_en", "links": "exits"}}
+ }
+}

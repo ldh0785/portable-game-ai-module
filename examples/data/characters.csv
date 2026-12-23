@@ -1,0 +1,5 @@
+npc_code,name_en,name_ko,job_en,job_ko,lives_in,personality_en,personality_ko,hello_en,hello_ko
+brannoc,Brannoc,브라녹,smith,대장장이,square,gruff|proud of his work,무뚝뚝함|자기 일에 자부심,"Mind the sparks.","불똥 조심해."
+ilse,Ilse,일제,herbalist,약초상,mill,gentle|curious,다정함|호기심 많음,,
+morrow,Morrow,모로,ferry keeper,뱃사공,dock,talkative,수다스러움,"Tide's turning, friend.","물때가 바뀌네, 친구."
+pell,Pell,펠,guide,안내인,square,patient,차분함,,

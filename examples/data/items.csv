@@ -1,0 +1,6 @@
+item_code,label_en,label_ko,cost,vendor,category
+ash_bow,Ash Bow,물푸레 활,120,brannoc,weapon
+kettle,Copper Kettle,구리 주전자,35,brannoc|ilse,tool
+moss_tonic,Moss Tonic,이끼 강장제,12,ilse,consumable
+lantern,Reed Lantern,갈대 등불,20,morrow,tool
+nails,Iron Nails,쇠못,3,brannoc,material

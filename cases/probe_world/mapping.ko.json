@@ -1,0 +1,11 @@
+{
+ "format": "game-ai-mapping/1",
+ "language": "ko",
+ "currency": "코인",
+ "about": "Made-up town for the probe personas in cases/probe.ko.json; used to measure action turns.",
+ "sources": {
+  "items": {"file": "items.csv", "columns": {"id": "item_code", "name": "label_ko", "price": "cost", "sold_by": "vendor", "kind": "category"}},
+  "characters": {"file": "characters.csv", "columns": {"id": "npc_code", "name": "name_ko", "role": "job_ko", "home": "lives_in", "traits": "personality_ko"}},
+  "places": {"file": "places.json", "columns": {"id": "key", "name": "title_ko", "links": "exits"}}
+ }
+}

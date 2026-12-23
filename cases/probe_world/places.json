@@ -1,0 +1,7 @@
+[
+ {"key": "forge", "title_en": "the Forge", "title_ko": "대장간", "exits": ["market"]},
+ {"key": "market", "title_en": "the Market", "title_ko": "시장", "exits": ["forge", "library", "harbor", "town_hall"]},
+ {"key": "library", "title_en": "the Library", "title_ko": "도서관", "exits": ["market"]},
+ {"key": "harbor", "title_en": "the Harbor", "title_ko": "항구", "exits": ["market"]},
+ {"key": "town_hall", "title_en": "the Town Hall", "title_ko": "마을 회관", "exits": ["market"]}
+]

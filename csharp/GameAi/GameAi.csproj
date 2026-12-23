@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- netstandard2.1 so Unity and any .NET host can use it. No package dependencies. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <RootNamespace>GameAi</RootNamespace>
+    <Version>0.12.0</Version>
+  </PropertyGroup>
+</Project>

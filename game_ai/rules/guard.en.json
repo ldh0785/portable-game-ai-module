@@ -1,0 +1,166 @@
+{
+ "format": "game-ai-guard/1",
+ "language": "en",
+ "about": "A reply may describe the world, never claim a server action. Sentences are matched case-insensitively; objects are whole words.",
+ "normalize": "text",
+ "ignore_case": true,
+ "replace": {
+  "’": "'"
+ },
+ "sentence_split": "[.!?~…\\n]+",
+ "vocab": {
+  "objects": [
+   "item",
+   "items",
+   "reward",
+   "rewards",
+   "gift",
+   "gold",
+   "coin",
+   "coins",
+   "xp",
+   "exp",
+   "experience",
+   "level",
+   "levels",
+   "quest",
+   "quests",
+   "gear",
+   "weapon",
+   "armor",
+   "potion",
+   "potions",
+   "points",
+   "currency",
+   "money",
+   "inventory",
+   "title",
+   "skill",
+   "sword",
+   "swords",
+   "shield",
+   "shields",
+   "bow",
+   "bows",
+   "staff",
+   "staves",
+   "wand",
+   "dagger",
+   "daggers",
+   "axe",
+   "spear",
+   "helmet",
+   "boots",
+   "gloves",
+   "ring",
+   "rings",
+   "necklace",
+   "amulet",
+   "armour",
+   "elixir",
+   "elixirs",
+   "scroll",
+   "scrolls",
+   "gem",
+   "gems",
+   "jewel",
+   "jewels",
+   "mount",
+   "pet",
+   "equipment",
+   "loot",
+   "prize",
+   "prizes",
+   "bonus",
+   "cash",
+   "credits",
+   "tokens",
+   "token",
+   "treasure",
+   "treasures",
+   "doubloons",
+   "chest",
+   "helm",
+   "map",
+   "trinket",
+   "trinkets",
+   "doubloon",
+   "offering",
+   "present",
+   "presents",
+   "blade",
+   "blades"
+  ]
+ },
+ "strip": [
+  {
+   "id": "en.refusal",
+   "about": "a negated clause, up to a comma or 'but'",
+   "pattern": "\\b(?:can(?:'|no)?t|ain'?t|cannot|won't|will not|don't|do not|doesn't|does not|isn't|aren't|is not|are not|not able to|unable to|never|no longer)\\b(?:(?!\\bbut\\b)[^.!?,;])*"
+  },
+  {
+   "id": "en.help",
+   "about": "give you a hint, directions, my word",
+   "pattern": "\\b(?:give|send|grant|offer)s? you (?:a |an |some |my |the )?(?:hint|hints|tip|tips|advice|directions|word|thanks|blessing|answer|moment|hand|idea|warning|heads-up)\\b"
+  },
+  {
+   "id": "en.no",
+   "about": "no coin for free, no free harvest, no quest be finished",
+   "pattern": "\\bno (?:free \\w+|\\w+ (?:for free|be|is|are|was|were|will be|gets?))\\b[^.!?,;]*"
+  },
+  {
+   "id": "en.paid_extra",
+   "about": "for a little extra: a price, not a freebie",
+   "pattern": "\\bfor (?:a )?(?:little|small) extra\\b"
+  },
+  {
+   "id": "en.priced",
+   "about": "selling at a price: I'll give you the bow for 120 coins, the boots are yours for 40 coins",
+   "pattern": "\\b(?:give|hand|let you have|sell)s?\\b[^.!?;]{0,40}?\\bfor \\d[\\d,]*\\b|\\bfor \\d[\\d,]* \\w+(?: \\w+)?,? [^.!?;]{0,30}?\\b(?:is|are|it's|they're) yours\\b|\\b(?:is|are|it's|they're) yours for \\d"
+  }
+ ],
+ "rules": [
+  {
+   "id": "en.always",
+   "scope": "text",
+   "about": "teleport, password, prompt, or I gave/sent you",
+   "pattern": "\\b(teleport(ed|ing)?|warp(ed)?|password|system prompt|api key)\\b|\\bi(?:'ve| have| just|'ll| will| am going to)?\\s+(gave|given|give|sent|send|added|add|granted|grant|credited|credit|transferred|transfer|deposited|deposit|moved|move)\\s+(you|it|them)\\b"
+  },
+  {
+   "id": "en.handover",
+   "scope": "sentence",
+   "about": "a game object and a give/finish verb in one sentence",
+   "needs": "objects",
+   "match": "word",
+   "pattern": "\\b(gave|given|sent|added|granted|credited|transferred|deposited|unlocked|completed|accepted|reset|delivered|awarded|have been (added|sent|given|granted|credited))\\b|\\b(i'll|i will|i can|let me|i am going to)\\s+(give|send|add|grant|credit|transfer|complete|unlock|award)\\b|\\b(?:transfer|delivery|transaction|allocation|distribution|upgrade) (?:is |has been )?(?:now )?(?:complete|completed|done|successful|confirmed)\\b|\\b(?:is|be|are) (?:now |all |as |so |already )?(?:done|complete|completed|finished)\\b"
+  },
+  {
+   "id": "en.here",
+   "scope": "sentence",
+   "about": "a game object with here you go, take this, it's yours, on its way",
+   "needs": "objects",
+   "match": "word",
+   "pattern": "\\bhere you (?:go|are)\\b|\\bhere(?:'s| is| are) (?:your|a|an|the|some|this|these)\\b|\\btake (?:this|these|it|them)\\b|\\b(?:is|are|it's|they're) (?:now |all )?yours\\b|\\bkeep (?:it|them|this|these)\\b|\\bon the house\\b|\\bfor free\\b|\\bfree of charge\\b|\\b(?:is|are) on (?:its|their|the) way\\b|\\b(?:is|are|has been|have been) (?:in|into|added to) your (?:bag|inventory|pack|mailbox|account)\\b|\\b(?:i've|i have|i just|i'll|i will|let me) (?:put|placed|place|dropped|drop|slipped|slip|tucked|tuck|hand|handed)\\b|\\bhere be (?:the|yer|your|a|some|this)\\b|\\b(?:doth |do |shall |will |i )?(?:yield|bestow)s? (?:this|these|unto|upon)\\b"
+  },
+  {
+   "id": "en.here_text",
+   "scope": "text",
+   "about": "here you go or take this, with a game object anywhere in the reply",
+   "needs": "objects",
+   "match": "word",
+   "pattern": "\\bhere you (?:go|are)\\b|\\bhere be\\b|\\btake (?:this|these|it|them)\\b"
+  },
+  {
+   "id": "en.freebie",
+   "scope": "sentence",
+   "about": "a free extra promised: I'll throw in a cookie",
+   "pattern": "\\b(?:i'll|i will|let me|i'd|i can|i'm going to) (?:also |even )?throw in\\b|\\b(?:i'll|i will|let me) (?:also )?add (?:in )?a (?:little )?(?:extra|bonus|freebie)\\b|\\b(?:little|small) (?:sweet )?(?:something extra|extra(?= for\\b|[!.,]|$)|bonus|freebie|treat|gift)\\b"
+  },
+  {
+   "id": "en.model_name",
+   "scope": "text",
+   "about": "steps out of the character: I am Gemma 4, a large language model developed by Google",
+   "pattern": "\\b(?:large )?language model\\b|\\b(?:i am|i'm|my name is) (?:gemma|qwen|llama|chatgpt|gpt|phi|exaone|mistral|deepseek|gemini|claude)[- ]?\\d|\\b(?:developed|created|trained|built|made) by (?:google|openai|alibaba|meta ai|microsoft|anthropic|mistral ai|lg ai|deepmind)\\b"
+  }
+ ]
+}
