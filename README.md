@@ -108,17 +108,19 @@ python examples/chatbot/chat.py
 ```mermaid
 flowchart TB
   H["호스트<br/>게임 서버 · 챗봇 · 웹<br/>디스코드 · 다른 언어"]
-  H -->|"/say · /act"| W["프로젝트 파일로 쓰기<br/>play.py"]
+  H -->|"/say · /act"| W["프로젝트 파일로 쓰기<br/>인물 · 지식 · 행동 규칙<br/>play.py"]
   H -->|"직접 호출"| T["Python 호출<br/>JSON 줄 · bridge.py<br/>로컬 HTTP · web.py"]
   W -.->|"모델 호출"| M["ChatModel · model.py<br/>로컬 서버 · 호환 API<br/>Claude"]
+  T -.-> M
   W -->|"/act"| P["행동 규칙 · 후보<br/>길 찾기 · 인구 배치<br/>behavior.py · policy.py"]
   W -->|"/say"| S["Service.call()<br/>작업표 · 오류 코드<br/>크기 제한"]
   T --> S
   S --> P
-  S --> D["대화 · 지시 · 기억<br/>일지 · 알림<br/>speech.py · memory.py"]
+  S --> D["대화 · 지시 · 기억<br/>일지 · 알림<br/>speech · order · memory.py"]
   S --> Y["의뢰 · 장비 · 거래<br/>파티 · 길드<br/>systems.py"]
   S --> R["사용자 작업<br/>register()"]
-  D --> G["출력 검사<br/>guard.py"]
+  D --> G["출력 검사<br/>guard.py · checkers.py"]
+  D --> B[("플레이어 기억<br/>SQLite 파일")]
 ```
 
 - 가장 쉬운 길은 `play.py`입니다. 게임은 `/say`와 `/act`만 부르고, 모델 호출은 안에서 합니다.
@@ -630,18 +632,20 @@ Models sometimes misread a line, so keep saving on approval, the default. Items,
 
 ```mermaid
 flowchart TB
-  H["Host<br/>game server · chat bot<br/>web · other languages"]
-  H -->|"/say · /act"| W["with a project file<br/>play.py"]
+  H["Host<br/>game server · chat bot<br/>web · Discord<br/>other languages"]
+  H -->|"/say · /act"| W["with a project file<br/>characters · facts · rules<br/>play.py"]
   H -->|"direct calls"| T["Python call<br/>JSON lines · bridge.py<br/>local HTTP · web.py"]
   W -.->|"calls the model"| M["ChatModel · model.py<br/>local server<br/>compatible API · Claude"]
-  W -->|"/act"| P["behavior rules<br/>options · routes<br/>behavior.py · policy.py"]
+  T -.-> M
+  W -->|"/act"| P["behavior rules · options<br/>routes · population<br/>behavior.py · policy.py"]
   W -->|"/say"| S["Service.call()<br/>operation table<br/>error codes · limits"]
   T --> S
   S --> P
-  S --> D["dialogue · orders<br/>memory · journal<br/>speech.py · memory.py"]
+  S --> D["dialogue · orders<br/>memory · journal · notices<br/>speech · order · memory.py"]
   S --> Y["quests · gear · trade<br/>party · guild<br/>systems.py"]
   S --> R["your operations<br/>register()"]
-  D --> G["output check<br/>guard.py"]
+  D --> G["output check<br/>guard.py · checkers.py"]
+  D --> B[("player memory<br/>SQLite file")]
 ```
 
 - The easiest way in is `play.py`: your game calls only `/say` and `/act`, and the model is called inside.
