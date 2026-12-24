@@ -4,7 +4,7 @@
 
 The first screen is in English or Korean; switch at the top right. The advanced screens are in Korean. This guide shows each label as it appears, in bold, with its meaning in brackets the first time a section uses it. NPC lines, knowledge and memories can be in Korean or English.
 
-Studio is a program for Windows 10 and 11. It is sold separately (release in preparation) and is not part of this repository. A finished game needs only the free module from this repository.
+Studio is a program for Windows 10 and 11. It is a separate convenience tool in preparation and is not part of this repository. A finished game needs only the free module from this repository.
 
 The Python examples in this guide show how to use an exported project **with the free module**. They work on computers without Studio.
 

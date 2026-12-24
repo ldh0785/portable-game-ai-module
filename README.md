@@ -6,7 +6,7 @@
 
 - **무료(Apache-2.0)**, Python 3.10 이상 표준 라이브러리만 사용합니다. 어떤 게임이나 서비스에도 붙일 수 있습니다.
 - 내 컴퓨터의 로컬 AI를 쓰고, 원하면 [온라인 API](#모델-연결)도 연결합니다. 모델 없이도 예제와 시험이 돌아갑니다.
-- 화면에서 편하게 만들고 싶다면 별도로 판매할 Windows 프로그램 **[Portable AI Studio](#portable-ai-studio-별도-제품)** 가 있습니다. 이 저장소에는 들어 있지 않으며, 없어도 모듈을 모두 쓸 수 있습니다.
+- **[Portable AI Studio](#portable-ai-studio-별도-편의-툴)** 는 별도 편의 툴로 준비 중이며, 현재는 코어 모듈의 완성도와 실사용 검증에 집중하고 있습니다. 모듈은 Studio 없이도 무료로 모두 쓸 수 있습니다.
 
 ![한국어로 상점 주인과 대화하고 횃불을 산 뒤, 서버를 껐다 켜도 고향을 기억하는 실제 게임 화면](docs/images/luanti_shop_ko.gif)
 
@@ -489,9 +489,9 @@ Ollama 대신 [llama.cpp](https://github.com/ggml-org/llama.cpp)를 써도 됩�
 
 게임 서버가 허용한 행동 후보만 전달하세요. 실행 전에 현재 상태 버전, 권한, 대상, 비용을 다시 확인하고 한 번의 트랜잭션으로 적용해야 합니다. 게임의 물리, 아이템 지급, 로그인과 화면 출력은 게임 서버와 클라이언트가 맡습니다. 모델 출력은 표시할 텍스트 또는 허용된 선택지 ID로만 사용하세요.
 
-## Portable AI Studio (별도 제품)
+## Portable AI Studio (별도 편의 툴)
 
-> **Studio는 따로 판매하는 Windows 프로그램이며 이 저장소에 들어 있지 않습니다(출시 준비 중).** 모듈은 Studio 없이도 모두 쓸 수 있습니다.
+> Portable AI Studio는 별도 편의 툴로 준비 중이며, 현재는 코어 모듈의 완성도와 실사용 검증에 집중하고 있습니다. 모듈은 Studio 없이도 무료로 모두 쓸 수 있습니다. Windows 프로그램이며 이 저장소에는 들어 있지 않습니다.
 
 먼저 무료 모듈을 써 보세요. 화면에서 만드는 편집기까지 필요하다면 [Studio 써 보기를 요청](https://github.com/ldh0785/portable-game-ai-module/issues/new?template=studio.md)할 수 있습니다.
 
@@ -532,7 +532,7 @@ NPC 설정의 페르소나 정리에서 메모와 텍스트 파일을 성격, �
 | [모델 조정과 평가](docs/TUNING_KO.md) | 답의 품질 재고 고치기 |
 | [규칙 파일](docs/RULES.md) · [검사기와 행동 분리](docs/ACTIONS.md) | 말 검사 규칙 바꾸기 |
 
-| Studio (별도 제품) | |
+| Studio (별도 편의 툴) | |
 |---|---|
 | [처음부터 따라 하기](docs/GUIDE_KO.md) | 그림을 보며 NPC를 만들어 게임에 붙이기 |
 | [전문가용 안내](docs/STUDIO_KO.md) | 화면별 기능 설명 |
@@ -554,7 +554,7 @@ A module that lets the characters in your game talk with players, remember what 
 
 - **Free (Apache-2.0)** and uses only the Python 3.10+ standard library, so it fits any game or service.
 - It uses a local AI model on your own computer, or an [online API](#connecting-a-model) if you prefer. The examples and tests run even without one.
-- If you would rather work on a screen, **[Portable AI Studio](#portable-ai-studio-separate-product)** is a Windows program that will be sold separately. It is not in this repository, and the module does everything without it.
+- **[Portable AI Studio](#portable-ai-studio-separate-tool)** is a separate convenience tool in preparation. For now the focus is on finishing the core module and proving it in real use. The module does everything for free without Studio.
 
 ![In-game recording: talking to the shopkeeper in English, buying torches, and being remembered after a server restart](docs/images/luanti_shop_en.gif)
 
@@ -1037,9 +1037,9 @@ To ship it with your game, include `llama-server`, the model file, `game_ai` and
 
 Pass only actions the game server allows. Before running one, check the current state version, permission, target and cost again and apply it in one transaction. Physics, handing out items, login and display belong to the game server and client. Use model output only as text to show or as the id of an allowed option.
 
-### Portable AI Studio (separate product)
+### Portable AI Studio (separate tool)
 
-> **Studio is a Windows program sold separately and is not in this repository (release in preparation).** The module does everything without it.
+> Portable AI Studio is a separate convenience tool in preparation. For now the focus is on finishing the core module and proving it in real use. The module does everything for free without Studio. It is a Windows program and is not in this repository.
 
 Try the free module first. If you also need the on-screen editor, you can [ask to try Studio](https://github.com/ldh0785/portable-game-ai-module/issues/new?template=studio.md).
 
@@ -1078,7 +1078,7 @@ The advanced screens are in Korean; the [English guide](docs/STUDIO.md) explains
 | [Tuning and evaluation](docs/TUNING.md) | Measuring and improving answers |
 | [Rule files](docs/RULES.md) · [Checkers and action turns](docs/ACTIONS.md) | Changing how lines are checked |
 
-| Studio (separate product) | |
+| Studio (separate tool) | |
 |---|---|
 | [Step-by-step guide](docs/GUIDE.md) | Create a character and connect it to your game, with pictures |
 | [Expert guide](docs/STUDIO.md) | Every screen explained |

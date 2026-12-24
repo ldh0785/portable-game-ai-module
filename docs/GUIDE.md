@@ -17,7 +17,7 @@ Stuck? See [When something does not work](#when-something-does-not-work).
 
 ## 1. Start Studio
 
-Studio is a program for Windows 10 and 11. It is sold separately (release in preparation) and is not part of this repository. A finished game needs only the free module from this repository.
+Studio is a program for Windows 10 and 11. It is a separate convenience tool in preparation and is not part of this repository. A finished game needs only the free module from this repository.
 
 1. Double-click the `PortableAIStudio-Setup` file to install it. It needs neither administrator rights nor Python.
 2. Open **Portable AI Studio** from the Start menu. When you close its window, the characters stop answering.
