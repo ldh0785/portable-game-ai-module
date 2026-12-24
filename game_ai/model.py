@@ -5,7 +5,7 @@ LM Studio, vLLM, hosted APIs) or to the Claude Messages API. Keys are read from 
 environment variable at call time and never stored in the object or in code.
 
     ChatModel.preset("ollama", "gemma3:4b")
-    ChatModel.preset("openai", "gpt-4.1-mini")                # reads OPENAI_API_KEY
+    ChatModel.preset("openai", "MODEL NAME")                  # reads OPENAI_API_KEY
     ChatModel("my-model", "https://llm.example.com/v1/chat/completions", key_env="MY_KEY")
 """
 
@@ -15,6 +15,7 @@ import os
 import re
 import ssl
 import threading
+import time
 from dataclasses import dataclass, replace
 from http.client import HTTPConnection, HTTPException, HTTPSConnection
 from urllib.parse import urlsplit
@@ -39,6 +40,8 @@ CLAUDE_VERSION = "2023-06-01"
 OLLAMA = 11434  # its port
 LOADING = 900  # seconds a local server may take to read a model from a slow disk
 _loads, _loads_lock = set(), threading.Lock()
+RETRY = 3  # seconds before a server that went silent is tried again
+_answered, _silent, _silent_lock = {}, {}, threading.Lock()  # (host, port) -> monotonic time
 _THINK = re.compile(r"<think>.*?</think>\s*", re.S)
 
 
@@ -193,10 +196,23 @@ class ChatModel:
         threading.Thread(target=run, name="model load", daemon=True).start()
 
     def _post(self, body, headers):
+        """One turn asks the model several times. When the server is silent, only the first wait is
+        spent: the rest fail at once until it answers again. A server that is merely busy still
+        answers someone, so one slow request never shuts the others out."""
+        parts = urlsplit(self.url)
+        server, start = (parts.hostname, parts.port), time.monotonic()
+        with _silent_lock:
+            if server in _silent:
+                if start < _silent[server]:
+                    raise ConnectionError("the model server is not answering")
+                _silent[server] = start + self.timeout + RETRY  # this request finds out for everyone
         try:
             return self._send(body, headers)
-        except TimeoutError:
-            if self.local:
+        except (TimeoutError, ConnectionRefusedError) as exc:
+            with _silent_lock:
+                if _answered.get(server, 0) < start:
+                    _silent[server] = time.monotonic() + RETRY
+            if self.local and isinstance(exc, TimeoutError):
                 self.load_later()
             raise
 
@@ -218,6 +234,9 @@ class ChatModel:
             )
             res = conn.getresponse()
             data = res.read(LIMIT + 1)
+            with _silent_lock:
+                _answered[parts.hostname, parts.port] = time.monotonic()
+                _silent.pop((parts.hostname, parts.port), None)
             if res.status != 200:
                 raise ValueError(f"model unavailable (HTTP {res.status})")
             if len(data) > LIMIT:

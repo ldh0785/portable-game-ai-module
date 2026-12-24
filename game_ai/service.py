@@ -12,6 +12,7 @@ transport changes. A handler gets (service, request) and returns JSON-ready data
 from __future__ import annotations
 
 import json
+import math
 import sqlite3
 from threading import RLock
 from typing import Any, Callable, Mapping
@@ -43,6 +44,18 @@ class ServiceError(ValueError):
     def __init__(self, code: str, field: str | None = None):
         super().__init__(code)
         self.code, self.field = code, field
+
+
+def check_now(request):
+    """A time that is not finite would end up in stored rows and in replies, where JSON cannot carry it."""
+    now = request.get("now", 0)
+    if isinstance(now, (int, float)):
+        try:
+            if math.isfinite(now):
+                return
+        except OverflowError:
+            pass
+        raise ServiceError("invalid_value", "now")
 
 
 def failure(code: str, field: Any = None) -> dict:
@@ -325,6 +338,7 @@ class Service:
         if not isinstance(request, Mapping):
             return failure("bad_request")
         try:
+            check_now(request)
             return {"ok": True, "result": self.handle(request)}
         except ServiceError as e:
             return failure(e.code, e.field)
@@ -332,7 +346,7 @@ class Service:
             return failure("missing_field", e.args[0] if e.args else None)
         except (TypeError, AttributeError, IndexError):
             return failure("bad_field")
-        except ValueError:
+        except (ValueError, OverflowError):  # a number no database column or float can hold
             return failure("invalid_value")
         except sqlite3.Error:
             return failure("storage")

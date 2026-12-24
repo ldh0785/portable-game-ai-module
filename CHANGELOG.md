@@ -12,6 +12,11 @@
 - Studio가 Ollama 모델을 미리 불러오고 준비 중임을 알려 줍니다. llama.cpp 모델의 폴더 경로는 출시용 파일에 넣지 않습니다. README에 [llama.cpp로 직접 켜기](README.md#llamacpp로-직접-켜기)를 더했습니다.
 - 상황을 보고 스스로 움직이는 [NPC 행동 예제](examples/luanti_behavior/README.md)와 게임의 상황, 모듈의 판단, 실행을 함께 보여 주는 화면을 넣었습니다.
 - [Unity 6](examples/unity/README.md)와 [Godot 4](examples/godot/README.md)에서 바로 켜는 동료 NPC 예제를 넣었습니다. Studio가 만드는 두 엔진의 연결 코드를 실제 엔진에서 확인했습니다.
+- [측정 결과와 한계](docs/RESULTS_KO.md)를 새로 썼습니다. 동시에 말하는 100명까지의 답 시간, 모델과 모듈이 멈췄을 때, 속이려는 말 160번과 천천히 유도하는 대화 40개, 출력 검사가 놓치는 비율, 게임에 붙여 본 기록을 넣었습니다.
+- 고침: 요청에 아주 큰 숫자가 들어오면 JSON 줄 연결(`game_ai.bridge`)이 꺼지고 HTTP 답이 끊기던 것. 이제 `invalid_value`로 답합니다. 보내다 만 HTTP 요청은 90초 뒤 끊습니다.
+- 배포 묶음(`dist/`)에 README와 빠져 있던 설명을 넣었습니다.
+- 고침: 모델이 답 없이 멈추면 NPC가 1분 넘게 말을 못 하던 것. 이제 `game_ai.play`는 25초 뒤 모를 때 하는 말을 하고(`--timeout`으로 변경), 모델이 돌아오면 약 3초 안에 정상으로 답합니다.
+- 고침: 설명의 실행 결과에 옛 버전 번호가 남아 있고, 예시에 곧 종료될 온라인 모델 이름이 있던 것.
 - 고침: NPC가 "기억해도 될까?"라고 물은 뒤 "응 기억해 줘"라고 답하면 엉뚱한 일을 루틴으로 저장하던 것. 그만둔 루틴을 다시 시킨 뒤에는 그만둘지 묻지 않던 것.
 - 고침: "그만 따"처럼 무엇을 그만둘지 짧게 말하면 말로만 그만두고 기억해 둔 일은 계속하던 것. 기억해 둔 일을 그만두라고 해도, 마침 하던 같은 일은 끝까지 하던 것. "나 이제 낚시 끊으려고", "아버지가 그만하라셨대"처럼 NPC에게 한 말이 아닌데 그만두던 것.
 - Studio의 연결 코드가 게임을 켤 때 기억해 둔 루틴을 불러옵니다. 기본 행동은 "기다리기", "따라가기"처럼 플레이어가 부르는 말로 넣습니다.
@@ -28,6 +33,11 @@
 - Studio loads an Ollama model ahead of the first line and says so, and no longer puts the folder of a llama.cpp model into the file for release. The README explains [running llama.cpp yourself](README.md#running-llamacpp-yourself).
 - Added an example of [NPCs that act on what happens](examples/luanti_behavior/README.md#english), with recordings that show the situation, the decision and the result side by side.
 - Added a companion NPC for [Unity 6](examples/unity/README.md#english) and [Godot 4](examples/godot/README.md#english) that you can start right away. The connection code that Studio writes for both has now been run in the real engines.
+- Added [Measurements and limits](docs/RESULTS.md): answer times for up to 100 people talking at once, what happens when the model or the module stops, 160 attempts to trick a character and 40 dialogues of slow persuasion, how much the output check misses, and the games it has been connected to.
+- Fixed: a huge number in a request could end the JSON-lines connection (`game_ai.bridge`) or cut off an HTTP answer. It now gets `invalid_value`. An HTTP request that stops halfway is closed after 90 seconds.
+- The packages in `dist/` now include the README and guides that were missing.
+- Fixed: when the model hung, a character could stay silent for over a minute. `game_ai.play` now uses the fallback line after 25 seconds (change it with `--timeout`) and answers normally about 3 seconds after the model returns.
+- Fixed: sample output labelled with an old version, and examples naming online models that are being retired.
 - Fixed: answering "yes, remember it" when a character asked to remember something about you could be kept as a routine. Fixed: a routine agreed anew was not asked about when it seemed no longer wanted.
 - Fixed: a short "stop chopping" could stop the task at hand and leave the kept routine running, calling off a kept routine left the same task going, and lines such as "I'm giving up fishing" or "my dad told me to quit" were taken as telling the character to stop.
 - The connection code from Studio loads kept routines when the game starts, and names built-in actions the way players ask for them, such as "wait here" or "follow the player".

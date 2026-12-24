@@ -3,7 +3,7 @@
     python examples/chatbot/chat.py                                   # facts and offline line only
     python examples/chatbot/chat.py --lang en                         # the English librarian
     python examples/chatbot/chat.py --preset ollama --model gemma3:4b  # local server by name
-    python examples/chatbot/chat.py --preset openai --model gpt-4.1-mini   # key from OPENAI_API_KEY
+    python examples/chatbot/chat.py --preset openai --model NAME   # key from OPENAI_API_KEY
     python examples/chatbot/chat.py --url https://host/v1/chat/completions --model m --key-env MY_KEY
 
 Swap input()/print() for a Discord, Slack, web or game chat handler; keep the calls.

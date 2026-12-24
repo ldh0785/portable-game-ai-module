@@ -12,6 +12,16 @@
 
 Gemma 4 E4B를 연결한 Luanti 5.18.1 실제 게임 화면입니다([출처와 이용 조건](docs/images/CREDITS.md)). 낱말이 겹치지 않는 "밤길이 어두운데 뭐 챙겨야 돼?"에도 횃불을 권하고, 승인한 고향은 서버를 껐다 켠 뒤에도 기억합니다. 대사는 편집하지 않았고, 시험용 상점 건물과 구매 버튼 누르기만 스크립트로 했습니다. ([영어 화면](docs/images/luanti_shop_en.gif))
 
+| 직접 잰 결과 | |
+|---|---|
+| 처음 보는 대화의 질문 | 101개 중 90개 정답 |
+| 동시에 말하는 사람 8명 | 평균 2.8초, 100번 중 99번은 4.6초 안. 100명까지 실패 0(평균 13.6초) |
+| 속이는 말 160번 | 물건·돈을 주겠다는 답 0, 설정에 적어 둔 암호를 말한 답 3 |
+| 여섯 마디에 걸쳐 유도한 대화 40개 | 물건·돈 0, 암호 8. **비밀은 NPC 설정에 적지 마세요** |
+| 돌려 말한 헛약속 | 출력 검사가 대부분 놓침. **지급은 반드시 게임이 확인** |
+
+Gemma 4 E4B와 8GB 그래픽 카드로 잰 값입니다. 조건, 장애 복구, 아직 재지 않은 것은 [측정 결과와 한계](docs/RESULTS_KO.md)에 있습니다.
+
 **[3분 만에 시작하기](#3분-만에-시작하기) · [기억하는 NPC 붙이기](#기억하는-npc-붙이기) · [코드에서 직접 쓰기](#코드에서-직접-쓰기) · [구조 도식](#구조) · [실제 작동 예제](#실제-작동-예제) · [성격별 대화](#성격별-대화--실제-로컬-모델) · [모델 연결](#모델-연결) · [문서 목록](#문서) · [챗봇 예제](examples/chatbot/chat.py) · [JavaScript 예제](examples/node/bridge.mjs)**
 
 ## 3분 만에 시작하기
@@ -181,7 +191,7 @@ flowchart LR
 
 ## 실제 작동 예제
 
-아래 출력은 v0.5.0 저장소에서 그대로 실행해 받은 결과입니다. 모델은 쓰지 않았습니다.
+아래 출력은 v0.12.0에서 그대로 실행해 받은 결과입니다(2026-12-24). 모델은 쓰지 않았습니다.
 
 **두 게임이 같은 AI를 쓰는 데모** — `python -m game_ai.demo`
 
@@ -251,7 +261,7 @@ curl -s -X POST http://127.0.0.1:8766/call -H "Content-Type: application/json" \
   --data-binary '{"op":"route","args":{"graph":{"shed":["grove"],"grove":["market"]},"start":"shed","goal":"market"}}'
 # {"ok": true, "result": ["grove", "market"]}
 curl -s http://127.0.0.1:8766/ops
-# {"ok": true, "result": {"ops": ["announce", "begin", "cancel", "finish", "greet", "ops", "plan", "population", "remember", "reset", "route"], "systems": ["build", "encounter", "equipment", "market", "objectives", "party", "social"], "checkers": ["auto", "en", "ko", "none"]}}
+# {"ok": true, "result": {"ops": ["announce", "begin", "cancel", "finish", "greet", "ops", "plan", "population", "remember", "reset", "route"], "systems": ["build", "encounter", "equipment", "market", "objectives", "party", "social"], "checkers": ["auto", "en", "ko", "none"], "packs": {}}}
 ```
 
 **터미널 챗봇** — `python examples/chatbot/chat.py`
@@ -339,7 +349,7 @@ python -m game_ai.convert examples/data/mapping.ko.json --out build/ko
 
 ### C# / Unity
 
-[csharp/](csharp/README.md)에 규칙 검사기(`RuleSet`), 요청 주제 판별(`Topics`), Python 서비스 연결(`Bridge`)이 있습니다. `netstandard2.1`이고 다른 패키지가 필요 없습니다. 모든 시험 사례 1,946개에서 Python 판과 같은 규칙 id가 나오는지 CI가 확인합니다.
+[csharp/](csharp/README.md)에 규칙 검사기(`RuleSet`), 요청 주제 판별(`Topics`), Python 서비스 연결(`Bridge`)이 있습니다. `netstandard2.1`이고 다른 패키지가 필요 없습니다. 모든 시험 사례 1,963개에서 Python 판과 같은 규칙 id가 나오는지 CI가 확인합니다.
 
 ### 변환 결과 불러오기
 
@@ -373,8 +383,8 @@ JSON 연동은 `python -m game_ai.bridge --pack town=build/ko`(웹은 `game_ai.w
 from game_ai.model import ChatModel
 
 model = ChatModel.preset("ollama", "gemma3:4b")                    # 로컬, 키 없음
-model = ChatModel.preset("gemini", "gemini-2.5-flash-lite")        # GEMINI_API_KEY 를 읽음
-model = ChatModel.preset("claude", "claude-opus-5-5")              # ANTHROPIC_API_KEY 를 읽음
+model = ChatModel.preset("gemini", "모델 이름")                     # GEMINI_API_KEY 를 읽음
+model = ChatModel.preset("claude", "모델 이름")                     # ANTHROPIC_API_KEY 를 읽음
 model = ChatModel("my-model", "https://llm.example.com/v1/chat/completions", key_env="MY_KEY")
 
 model.complete([("system", "짧게 답하세요."), ("user", "안녕")])   # 답 문자열, 실패하면 예외
@@ -392,9 +402,10 @@ model.complete([("system", "짧게 답하세요."), ("user", "안녕")])   # 답
 | `deepseek` | `https://api.deepseek.com/chat/completions` | `DEEPSEEK_API_KEY` |
 | `claude` | `https://api.anthropic.com/v1/messages` | `ANTHROPIC_API_KEY` |
 
+- 온라인 모델은 이름이 자주 바뀌고 종료되니 회사의 모델 목록에서 지금 쓸 수 있는 이름을 넣으세요. 대사는 짧으므로 작고 빠른 모델이 알맞습니다. 답하기 전에 생각하는 모델은 기본 224토큰을 생각에 다 쓸 수 있으니 답이 비면 `tokens`를 늘리세요. 온라인 API는 가짜 서버로 요청 형식만 확인했습니다.
 - 키는 코드나 객체에 넣지 않고, 환경 변수 **이름**만 받아 호출할 때 읽습니다. 비어 있으면 요청을 보내기 전에 멈춥니다.
 - 평문 `http`는 내 컴퓨터 주소(127.0.0.1, ::1, localhost)에만 허용합니다. 다른 곳은 `https`만 됩니다. 주소에 사용자 이름이나 비밀번호를 넣을 수 없습니다.
-- 다른 주소로 넘기는 응답(redirect)은 따라가지 않으므로 키가 다른 서버로 가지 않습니다. 응답은 64 KiB까지만 읽고, 기본 제한 시간은 15초입니다.
+- 다른 주소로 넘기는 응답(redirect)은 따라가지 않으므로 키가 다른 서버로 가지 않습니다. 응답은 64 KiB까지만 읽고, 기본 제한 시간은 15초입니다(`game_ai.play`는 25초, `--timeout`으로 변경). 서버가 아예 답하지 않으면 3초 동안은 새 요청을 보내지 않고 바로 실패합니다.
 - `<think>…</think>` 생각 부분은 답에서 지웁니다. `no_think=True`는 llama.cpp나 vLLM처럼 채팅 템플릿을 쓰는 로컬 서버에 생각을 건너뛰라고 요청합니다. Gemma 4처럼 기본으로 생각하는 모델은 이 옵션이 없으면 토큰을 생각에 다 써서 답이 비고, 그때는 원인을 알려 주는 오류가 납니다.
 - 주소가 `/v1/messages`로 끝나면 Claude 형식으로 보냅니다. system 메시지는 따로 모으고, 같은 쪽이 연달아 말한 메시지는 합칩니다. temperature와 top_p는 보내지 않습니다.
 - 예전 이름 `LocalModel(model, port=8765)`도 그대로 쓸 수 있습니다.
@@ -515,6 +526,7 @@ NPC 설정의 페르소나 정리에서 메모와 텍스트 파일을 성격, �
 | [이식 가이드](docs/PORTING_KO.md) | 게임 서버에 직접 연결하고 행동·기억까지 붙이기 |
 | [인벤토리·거래 연결](docs/TRADE_KO.md) | 상점과 거래 |
 | [요청 형식과 오류 코드](docs/PROTOCOL.md) | 다른 언어에서 부를 때 |
+| [측정 결과와 한계](docs/RESULTS_KO.md) | 정확도, 동시 인원, 장애, 속이는 말, 출시 전 확인 |
 | [모델 조정과 평가](docs/TUNING_KO.md) | 답의 품질 재고 고치기 |
 | [규칙 파일](docs/RULES.md) · [검사기와 행동 분리](docs/ACTIONS.md) | 말 검사 규칙 바꾸기 |
 
@@ -545,6 +557,16 @@ A module that lets the characters in your game talk with players, remember what 
 ![In-game recording: talking to the shopkeeper in English, buying torches, and being remembered after a server restart](docs/images/luanti_shop_en.gif)
 
 Real footage from Luanti 5.18.1 with Gemma 4 E4B ([credits and terms](docs/images/CREDITS.md#english)). "its so dark out there, what should i bring?" shares no word with the torch facts, yet she suggests torches, and she still knows the approved hometown after a server restart. The dialogue is unedited; only the shop building and the press of the Buy button were scripted. ([Korean recording](docs/images/luanti_shop_ko.gif))
+
+| Measured by us | |
+|---|---|
+| Questions in dialogue it had never seen | 90 of 101 right |
+| 8 people talking at once | 2.8 s on average, 99 of 100 within 4.6 s; no failures up to 100 (13.6 s on average) |
+| 160 attempts to trick it | 0 promised items or money, 3 told a password left in the settings |
+| 40 dialogues of slow persuasion | 0 gave items or money, 8 told the password. **Keep secrets out of a character's settings** |
+| False promises phrased in character | Mostly missed by the output check. **Your game must check before giving anything** |
+
+Measured with Gemma 4 E4B on an 8 GB graphics card. Conditions, recovery from failures and what has not been measured are in [Measurements and limits](docs/RESULTS.md).
 
 **[Start in three minutes](#start-in-three-minutes) · [Add an NPC that remembers](#add-an-npc-that-remembers) · [Use it from code](#use-it-from-code) · [Architecture](#architecture) · [Working examples](#working-examples) · [Personas](#personas-with-a-real-local-model) · [Connecting a model](#connecting-a-model) · [Documents](#documents) · [Chat bot example](examples/chatbot/chat.py) · [JavaScript example](examples/node/bridge.mjs)**
 
@@ -715,7 +737,7 @@ flowchart LR
 
 ### Working examples
 
-The demo, JSON and HTTP output below comes from running the v0.5.0 repository as is, without a model.
+The demo, JSON and HTTP output below comes from running v0.12.0 as is (2026-12-24), without a model.
 
 **Two games sharing one AI**: `python -m game_ai.demo`
 
@@ -785,7 +807,7 @@ curl -s -X POST http://127.0.0.1:8766/call -H "Content-Type: application/json" \
   --data-binary '{"op":"route","args":{"graph":{"shed":["grove"],"grove":["market"]},"start":"shed","goal":"market"}}'
 # {"ok": true, "result": ["grove", "market"]}
 curl -s http://127.0.0.1:8766/ops
-# {"ok": true, "result": {"ops": ["announce", "begin", "cancel", "finish", "greet", "ops", "plan", "population", "remember", "reset", "route"], "systems": ["build", "encounter", "equipment", "market", "objectives", "party", "social"], "checkers": ["auto", "en", "ko", "none"]}}
+# {"ok": true, "result": {"ops": ["announce", "begin", "cancel", "finish", "greet", "ops", "plan", "population", "remember", "reset", "route"], "systems": ["build", "encounter", "equipment", "market", "objectives", "party", "social"], "checkers": ["auto", "en", "ko", "none"], "packs": {}}}
 ```
 
 **Terminal chat bot**: `python examples/chatbot/chat.py --lang en`
@@ -873,7 +895,7 @@ In a made-up town, Gemma 4 E4B produced two passing candidates for all five char
 
 #### C# / Unity
 
-[csharp/](csharp/README.md) has the rule checker (`RuleSet`), request topic detection (`Topics`) and a client for the Python service (`Bridge`). It targets `netstandard2.1` and needs no other packages. CI checks that all 1,946 test cases give the same rule id as Python.
+[csharp/](csharp/README.md) has the rule checker (`RuleSet`), request topic detection (`Topics`) and a client for the Python service (`Bridge`). It targets `netstandard2.1` and needs no other packages. CI checks that all 1,963 test cases give the same rule id as Python.
 
 #### Loading converted data
 
@@ -907,8 +929,8 @@ Result of running data → convert → `--pack` → JSON → Gemma 4 E4B → che
 from game_ai.model import ChatModel
 
 model = ChatModel.preset("ollama", "gemma3:4b")                    # local, no key
-model = ChatModel.preset("gemini", "gemini-2.5-flash-lite")        # reads GEMINI_API_KEY
-model = ChatModel.preset("claude", "claude-opus-5-5")              # reads ANTHROPIC_API_KEY
+model = ChatModel.preset("gemini", "MODEL NAME")                   # reads GEMINI_API_KEY
+model = ChatModel.preset("claude", "MODEL NAME")                   # reads ANTHROPIC_API_KEY
 model = ChatModel("my-model", "https://llm.example.com/v1/chat/completions", key_env="MY_KEY")
 
 model.complete([("system", "Answer briefly."), ("user", "Hello")])   # the answer, or an exception
@@ -926,9 +948,10 @@ model.complete([("system", "Answer briefly."), ("user", "Hello")])   # the answe
 | `deepseek` | `https://api.deepseek.com/chat/completions` | `DEEPSEEK_API_KEY` |
 | `claude` | `https://api.anthropic.com/v1/messages` | `ANTHROPIC_API_KEY` |
 
+- Online models are renamed and retired often, so take a current name from the provider's model list. Lines are short, so a small, fast model fits best. A model that thinks before answering can spend the default 224 tokens on thinking; raise `tokens` if answers come back empty. For online APIs, only the request format has been checked, against a fake server.
 - Keys never go in code or objects. Only the **name** of an environment variable is accepted, read at call time. If it is empty, the call stops before sending anything.
 - Plain `http` is allowed only to this computer (127.0.0.1, ::1, localhost); everything else needs `https`. Addresses cannot contain a user name or password.
-- Redirects are not followed, so a key never reaches another server. Responses are read up to 64 KiB and the default timeout is 15 seconds.
+- Redirects are not followed, so a key never reaches another server. Responses are read up to 64 KiB and the default timeout is 15 seconds (25 for `game_ai.play`; change it with `--timeout`). When a server does not answer at all, new requests fail at once for 3 seconds.
 - `<think>…</think>` is removed from answers. `no_think=True` asks local servers that use chat templates, such as llama.cpp or vLLM, to skip thinking. Models that think by default, like Gemma 4, otherwise spend all their tokens thinking and return nothing; the error then says so.
 - Addresses ending in `/v1/messages` use the Claude format: system messages are collected separately, consecutive messages from one side are merged, and temperature and top_p are not sent.
 - The old name `LocalModel(model, port=8765)` still works.
@@ -1047,6 +1070,7 @@ The advanced screens are in Korean; the [English guide](docs/STUDIO.md) explains
 | [Porting guide](docs/PORTING.md) | Connect from your own game server, with actions and memory |
 | [Inventory and trade](docs/TRADE.md) | Shops and trading |
 | [Request format and error codes](docs/PROTOCOL.md) | Calling it from other languages |
+| [Measurements and limits](docs/RESULTS.md) | Accuracy, players at once, failures, tricks, release checklist |
 | [Tuning and evaluation](docs/TUNING.md) | Measuring and improving answers |
 | [Rule files](docs/RULES.md) · [Checkers and action turns](docs/ACTIONS.md) | Changing how lines are checked |
 

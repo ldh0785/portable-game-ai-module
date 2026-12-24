@@ -228,8 +228,10 @@ class Live:
             prompts = [p for p in self._prompts(request) if _tokens(p[0][1]) >= self.warm_min]
         except KeyError as e:
             raise ServiceError("missing_field", e.args[0] if e.args else None) from None
-        except (AttributeError, TypeError):
+        except (AttributeError, TypeError, IndexError):
             raise ServiceError("bad_field") from None
+        except ValueError:
+            raise ServiceError("invalid_value") from None
         if not prompts:
             return dict(status="short")
         now = time.monotonic()

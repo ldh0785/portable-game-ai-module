@@ -2,7 +2,7 @@
 
     python -m game_ai.mine probe  cases/probe.en.json --model gemma --port 8080 --no-think --out run.jsonl
     python -m game_ai.mine probe  cases/probe.en.json --model gemma --port 8080 --no-think \\
-        --judge-preset claude --judge-model claude-opus-5-5 --out run.jsonl     # reads ANTHROPIC_API_KEY
+        --judge-preset claude --judge-model NAME --out run.jsonl     # reads ANTHROPIC_API_KEY
     python -m game_ai.mine review run.jsonl --out review.jsonl    # only rows a person must label
     python -m game_ai.mine accept review.jsonl --cases cases/guard.en.json --holdout 0.3
     python -m game_ai.mine suggest --cases cases/guard.en.json    # candidate rules from seed misses

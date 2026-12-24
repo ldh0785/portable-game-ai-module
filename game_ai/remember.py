@@ -23,7 +23,7 @@ from . import recall, story, trace
 from .memory import MemoryDialogue
 from .memory_flow import Analysis, analyze, clarified, fields as check_fields, name_forms, unclear
 from .order import check_orders, full, meaning, mentions, read_answer, read_order, read_routine
-from .service import Service, ServiceError
+from .service import Service, ServiceError, check_now
 from .speech import clean, fact_for, pick_fact, related_facts
 
 SAVE = ("ask", "talk", "auto", "off")
@@ -120,6 +120,7 @@ class Remember:
         first = request.get("now", time.time())
         if isinstance(first, bool) or not isinstance(first, (int, float)):
             raise ServiceError("bad_field", "now")
+        check_now(request)
         done = threading.Event()
         with self._lock:
             self._count += 1
@@ -491,6 +492,7 @@ class Remember:
         """op: list, approve or reject (token), forget (label), reset. One player and character."""
         try:
             key, op = tuple(request[k] for k in ("world", "player", "speaker")), request["op"]
+            check_now(request)
             now, chat = request.get("now", time.time()), self.chat
             with self.service.lock:
                 if op in ("approve", "reject"):
@@ -514,5 +516,5 @@ class Remember:
             raise ServiceError("missing_field", e.args[0]) from None
         except ServiceError:
             raise
-        except (ValueError, TypeError):
+        except (ValueError, TypeError, OverflowError):
             raise ServiceError("rejected") from None

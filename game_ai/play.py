@@ -58,6 +58,7 @@ from .speech import answers, fact_for, pick_fact, related_facts
 REMEMBER = dict(ko=["고향", "직업", "좋아하는 음식"], en=["hometown", "job", "favorite food"])
 WORLD = "game"
 LIMIT = 512 * 1024
+TIMEOUT = 25  # seconds for the model. The connection code in the docs gives up after 30, so the fallback still arrives.
 
 
 def tidy(text, limit):
@@ -337,7 +338,7 @@ class Door(BaseHTTPRequestHandler):
                 return self.send(200, json.dumps(self.act(data), ensure_ascii=False).encode(), "application/json")
             return self.send(200, self.answer(data).encode(), "application/json" if wants_json(data) else "text/plain")
         except SayError as exc:
-            return self.send(exc.status, str(exc).encode())
+            return self.send(exc.status, str(exc).encode(errors="replace"))
         except (ValueError, TypeError, sqlite3.Error):
             return self.send(500, self.away.encode())
 
@@ -357,9 +358,9 @@ def sources_of(args):
     return {k: v for k, v in (("sqlite", args.knowledge_db), ("live", args.live_file), ("inventory", args.inventory_file)) if v}
 
 
-def make_server(project, memory, port=18770, sources=None):
+def make_server(project, memory, port=18770, sources=None, timeout=TIMEOUT):
     """Serve /say and /act for a checked project. memory is the file that keeps what players told."""
-    game, model = Game(), model_of(validate(project)["model"])
+    game, model = Game(), replace(model_of(validate(project)["model"]), timeout=timeout)
 
     class Handler(Door):
         def act(self, data):
@@ -391,11 +392,15 @@ def main(argv=None):
     parser.add_argument("project", type=Path, help="the project JSON, written by hand or saved from Studio")
     parser.add_argument("--port", type=int, default=18770)
     parser.add_argument("--memory", type=Path, help="where to keep what players told (default: next to the project)")
+    parser.add_argument("--timeout", type=float, default=TIMEOUT,
+                        help="seconds to wait for the model before the character uses the fallback line (default: %(default)s)")
     add_sources(parser)
     args = parser.parse_args(argv)
+    if not 1 <= args.timeout <= 600:
+        parser.error("--timeout must be from 1 to 600")
     try:
         project = json.loads(args.project.read_text(encoding="utf-8-sig"))
-        server = make_server(project, args.memory or args.project.with_suffix(".sqlite3"), args.port, sources_of(args))
+        server = make_server(project, args.memory or args.project.with_suffix(".sqlite3"), args.port, sources_of(args), args.timeout)
     except (OSError, ValueError) as exc:
         parser.exit(1, f"{args.project}: {exc}\n")
     with server:

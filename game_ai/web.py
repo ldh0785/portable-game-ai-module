@@ -34,6 +34,7 @@ def make_server(service: Service, host="127.0.0.1", port=8766, token: str | None
                 live: Live | None = None):
     class Handler(BaseHTTPRequestHandler):
         server_version = "game-ai"
+        timeout = 90  # seconds without a byte; a client that stops sending must not hold a thread forever
 
         def log_message(self, *args):  # no request lines or player text in logs
             pass
