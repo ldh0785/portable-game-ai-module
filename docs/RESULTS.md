@@ -117,7 +117,8 @@ Two problems found and fixed on the way:
 - 423 tests run on every push and pull request with Python 3.10 to 3.13. About 90 go through HTTP, JSON lines or a separate process, and about 230 cover the SQLite memory file or the approval of memories. The model in these tests is a fake with fixed answers.
 - With Python 3.12, the C# rule checker is compared with Python on 1,963 sentences.
 - The packages (`dist/game-ai.pyz` and `.zip`) and `pip install` are built and run.
-- **Missing:** there is no lint or type check, and GitHub is not yet set to block a pull request whose tests fail.
+- A pull request can be merged only when the tests pass on all four Python versions. Repository administrators can override this.
+- **Missing:** there is no lint or type check.
 
 ## Before you release
 
