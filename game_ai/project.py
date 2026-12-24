@@ -6,6 +6,7 @@
 `game_ai.play` answers a whole game with such a file.
 """
 import json
+import re
 import time
 from contextlib import closing
 from http.client import HTTPException
@@ -103,6 +104,24 @@ def validate(project):
     return project
 
 
+_PRICED = re.compile(r"\s*(?:값|가격|재고|수량)\s*$|^(?:the )?(?:price|cost|stock) of (?:the |an? )?|\s+(?:price|cost|stock)$", re.I)
+
+
+def goods(project, npc_id):
+    """Names of what is sold here, so that the output check knows them: "torch price" gives "torch"."""
+    doc, found = project.get("knowledge", {}), set()
+    for row in doc.get("rows", ()):
+        if row["scope"] in ("*", npc_id):
+            asked = row["question"].strip().rstrip("?？")
+            name = _PRICED.sub("", asked)  # the first screen of Studio saves every fact as "other"
+            if name != asked or row["kind"] in ("price", "stock"):
+                found.add(name)
+    found.update(p["name"] for p in doc.get("products", ()) if p["scope"] in ("*", npc_id))
+    # The Korean rules read text without spaces. One letter ("칼") would match inside other words.
+    names = {re.sub(r"\s+", "", n) if re.search("[가-힣]", n) else n.lower().split()[-1] for n in found if n.strip()}
+    return tuple(sorted(n for n in names if len(n) > 1))
+
+
 def character(project, npc_id):
     """Build a Persona and a checker for one character."""
     validate(project)
@@ -116,7 +135,7 @@ def character(project, npc_id):
             voice += f" {key.title()}: {traits[key]}"
     persona = Persona(id=npc_id, voice=voice, lines=(n["greeting"],),
                       fallback=n["fallback"], language=n["language"])
-    builtin = RuleChecker("auto")
+    builtin = RuleChecker("auto", goods(project, npc_id))
     active = [(r["match"].strip().casefold(), r["name"]) for r in project["rules"]
               if r["enabled"] and r["scope"] in ("*", npc_id)]
 

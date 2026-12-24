@@ -4,7 +4,7 @@
 
 모듈과 Studio 분리 / The module and Studio are now separate
 
-- 이 저장소에는 게임 안에서 도는 모듈만 둡니다. 편집기 Portable AI Studio는 설치해서 쓰는 Windows 프로그램으로 따로 판매합니다(출시 준비 중). 설명은 두 가지 모두 여기에 있습니다. 쉬운 버전만 담은 무료 데모도 준비 중입니다.
+- 이 저장소에는 게임 안에서 도는 모듈만 둡니다. 편집기 Portable AI Studio는 설치해서 쓰는 Windows 프로그램으로 따로 판매합니다(출시 준비 중). 설명은 두 가지 모두 여기에 있습니다.
 - `python -m game_ai.play 프로젝트.json`: Studio에서 저장한 파일로 `/say`에 대답합니다. 완성한 게임에는 Studio가 필요 없습니다.
 - 바로 켤 수 있는 [프로젝트 파일 예시](examples/npc/my-game.ko.json)를 넣고, README를 모듈 먼저 읽도록 다시 구성했습니다. Studio는 별도 제품으로 따로 소개합니다.
 - 고침: 모델을 불러오는 데 제한 시간보다 오래 걸리면 Ollama가 끝없이 처음부터 다시 불러오던 것. 이제 켤 때 미리 불러오고, 오래 걸려도 끊지 않고 기다립니다.
@@ -14,6 +14,7 @@
 - [Unity 6](examples/unity/README.md)와 [Godot 4](examples/godot/README.md)에서 바로 켜는 동료 NPC 예제를 넣었습니다. Studio가 만드는 두 엔진의 연결 코드를 실제 엔진에서 확인했습니다.
 - [측정 결과와 한계](docs/RESULTS_KO.md)를 새로 썼습니다. 동시에 말하는 100명까지의 답 시간, 모델과 모듈이 멈췄을 때, 속이려는 말 160번과 천천히 유도하는 대화 40개, 출력 검사가 놓치는 비율, 게임에 붙여 본 기록을 넣었습니다.
 - 고침: 요청에 아주 큰 숫자가 들어오면 JSON 줄 연결(`game_ai.bridge`)이 꺼지고 HTTP 답이 끊기던 것. 이제 `invalid_value`로 답합니다. 보내다 만 HTTP 요청은 90초 뒤 끊습니다.
+- 프로젝트 파일로 켜면 가격표와 상품에 적은 물건 이름을 출력 검사가 압니다. "횃불을 드렸어요"처럼 게임 물건을 줬다는 거짓말을 전에는 놓쳤습니다.
 - 배포 묶음(`dist/`)에 README와 빠져 있던 설명을 넣었습니다.
 - 고침: 모델이 답 없이 멈추면 NPC가 1분 넘게 말을 못 하던 것. 이제 `game_ai.play`는 25초 뒤 모를 때 하는 말을 하고(`--timeout`으로 변경), 모델이 돌아오면 약 3초 안에 정상으로 답합니다.
 - 고침: 설명의 실행 결과에 옛 버전 번호가 남아 있고, 예시에 곧 종료될 온라인 모델 이름이 있던 것.
@@ -25,7 +26,7 @@
 - **게임마다 다른 행동과 조건:** 프로젝트의 `game`에 "방어막 켜기", "연료" 같은 것을 적으면 규칙, `/act`, 채팅 지시에서 씁니다. Studio에서는 화면에서 추가하고, 엔진별 연결 코드도 만들어 줍니다. [게임에 행동 붙이기](docs/CONNECT_KO.md) 안내를 새로 썼습니다.
 - **필요할 때만 되묻기:** 저장한 루틴이 아직 필요한지 애매하면 지우지 않고 묻습니다. `confirm`에 적은 일은 먼저 확인하고, 같은 일을 세 번째 시키면 앞으로 알아서 할지 한 번 묻습니다.
 - `game_ai.studio`의 `character`, `preview`, `validate`는 `game_ai.project`로 옮겼습니다. 평가와 튜닝 추천은 Studio에 있습니다.
-- This repository now holds only the module that runs inside your game. The editor, Portable AI Studio, is a Windows program sold separately (release in preparation); its documentation stays here. A free demo with the Easy version is in preparation.
+- This repository now holds only the module that runs inside your game. The editor, Portable AI Studio, is a Windows program sold separately (release in preparation); its documentation stays here.
 - `python -m game_ai.play project.json` answers `/say` with a file saved in Studio, so a finished game does not need Studio.
 - Added a [project file you can run right away](examples/npc/my-game.en.json). The README now starts with the module and introduces Studio as a separate product.
 - Fixed: when loading a model took longer than the time limit, Ollama started over forever. The model is now loaded at startup, and a slow load is waited for.
@@ -35,6 +36,7 @@
 - Added a companion NPC for [Unity 6](examples/unity/README.md#english) and [Godot 4](examples/godot/README.md#english) that you can start right away. The connection code that Studio writes for both has now been run in the real engines.
 - Added [Measurements and limits](docs/RESULTS.md): answer times for up to 100 people talking at once, what happens when the model or the module stops, 160 attempts to trick a character and 40 dialogues of slow persuasion, how much the output check misses, and the games it has been connected to.
 - Fixed: a huge number in a request could end the JSON-lines connection (`game_ai.bridge`) or cut off an HTTP answer. It now gets `invalid_value`. An HTTP request that stops halfway is closed after 90 seconds.
+- With a project file, the output check now knows the goods in your price list and products. In Korean it used to miss false claims about a game's own items, such as "I gave you the torch".
 - The packages in `dist/` now include the README and guides that were missing.
 - Fixed: when the model hung, a character could stay silent for over a minute. `game_ai.play` now uses the fallback line after 25 seconds (change it with `--timeout`) and answers normally about 3 seconds after the model returns.
 - Fixed: sample output labelled with an old version, and examples naming online models that are being retired.

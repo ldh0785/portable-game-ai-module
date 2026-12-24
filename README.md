@@ -168,6 +168,8 @@ sequenceDiagram
     M-->>S: 답
     Note over S: guard 검사<br/>하지 않은 일을 했다는 말은 대체 문구
     S-->>H: 대사 · 지시 · 기억해 둔 루틴
+  else 모델이 꺼졌거나 25초 동안 답이 없음
+    S-->>H: 모를 때 하는 말
   end
   H->>U: 화면에 표시
 ```
@@ -491,7 +493,7 @@ Ollama 대신 [llama.cpp](https://github.com/ggml-org/llama.cpp)를 써도 됩�
 
 > **Studio는 따로 판매하는 Windows 프로그램이며 이 저장소에 들어 있지 않습니다(출시 준비 중).** 모듈은 Studio 없이도 모두 쓸 수 있습니다.
 
-먼저 써 볼 수 있는 무료 데모를 준비 중입니다. 쉬운 버전으로 NPC를 2명까지 만들어 게임에 붙여 볼 수 있고, 대화 횟수와 기간에는 제한이 없습니다. 완성한 게임에 넣을 출시용 파일은 정식판에서 저장합니다. 만든 것은 정식판에서 그대로 이어집니다.
+먼저 무료 모듈을 써 보세요. 화면에서 만드는 편집기까지 필요하다면 [Studio 써 보기를 요청](https://github.com/ldh0785/portable-game-ai-module/issues/new?template=studio.md)할 수 있습니다.
 
 위의 예시 파일을 손으로 고치는 대신 화면에서 만드는 편집기입니다. "무뚝뚝한 대장장이 할아버지"처럼 한 줄만 적으면 NPC가 만들어지고, 옆에서 바로 말을 걸어 보고, Unity(C#), Godot, Node.js, Python, Java용 코드를 복사해 게임에 붙입니다.
 
@@ -714,6 +716,8 @@ sequenceDiagram
     M-->>S: answer
     Note over S: guard check<br/>claims of things not done become the fallback
     S-->>H: line · order · kept routines
+  else model is off or silent for 25 seconds
+    S-->>H: the line for not knowing
   end
   H->>U: show it
 ```
@@ -1037,7 +1041,7 @@ Pass only actions the game server allows. Before running one, check the current 
 
 > **Studio is a Windows program sold separately and is not in this repository (release in preparation).** The module does everything without it.
 
-A free demo to try first is in preparation. It has the Easy version with room for 2 characters that you can connect to your game, and no limit on time or talk. The file for a finished game is saved with the full version. What you make carries over to the full version.
+Try the free module first. If you also need the on-screen editor, you can [ask to try Studio](https://github.com/ldh0785/portable-game-ai-module/issues/new?template=studio.md).
 
 It is an editor for making the example file above on a screen instead of by hand. Describe an NPC in one line, such as "a gruff but kind old blacksmith", talk to them on the spot, and copy code for Unity (C#), Godot, Node.js, Python or Java into your game.
 

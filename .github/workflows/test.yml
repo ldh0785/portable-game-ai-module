@@ -29,5 +29,7 @@ jobs:
       - run: python -m game_ai.convert examples/data/mapping.en.json --check && python -m game_ai.convert examples/data/mapping.ko.json --check
       - run: printf 'opening hours\n/quit\n' | python examples/chatbot/chat.py --lang en
       - run: node examples/node/bridge.mjs
-      - run: python scripts/build_portable.py && cp dist/game-ai.pyz /tmp && cd /tmp && echo '{"op":"ops"}' | python -I game-ai.pyz | grep '"ok": true'
+      - run: |
+          python scripts/build_portable.py && cp dist/game-ai.pyz /tmp && cd /tmp
+          echo '{"op":"ops"}' | python -I game-ai.pyz | grep '"ok": true'
       - run: python scripts/build_portable.py && python -m pip install . && python -c "import game_ai; print(game_ai.Service().call({'op':'ops'})['ok'])"

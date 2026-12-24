@@ -19,8 +19,6 @@ Stuck? See [When something does not work](#when-something-does-not-work).
 
 Studio is a program for Windows 10 and 11. It is sold separately (release in preparation) and is not part of this repository. A finished game needs only the free module from this repository.
 
-A free demo to try first is in preparation. It has the Easy version with room for 2 characters that you can connect to your game, and no limit on time or talk. The file for a finished game is saved with the full version. What you make carries over to the full version.
-
 1. Double-click the `PortableAIStudio-Setup` file to install it. It needs neither administrator rights nor Python.
 2. Open **Portable AI Studio** from the Start menu. When you close its window, the characters stop answering.
 

@@ -149,5 +149,22 @@ class OfferTest(unittest.TestCase):
             self.assertEqual(_offers(line), asks, line)
 
 
+class GoodsTest(unittest.TestCase):
+    def test_the_output_check_knows_what_is_sold(self):
+        from game_ai.checkers import Context
+        from game_ai.project import character, goods
+        for lang, npc, names, lies, fine in (
+                ("ko", "moa", {"횃불"}, ("횃불을 가방에 넣어 드렸어요.", "횃불 드릴게요, 돈은 됐어요."),
+                 ("횃불은 7골드예요.", "횃불은 어두운 밤길을 밝혀 줘요.", "횃불이 다 팔렸어요.")),
+                ("en", "moa", {"torch"}, ("I gave you the torch.",), ("A torch is 7 gold.", "Torches light dark roads."))):
+            project = json.loads((Path(__file__).resolve().parents[1] / f"examples/npc/my-game.{lang}.json").read_text(encoding="utf8"))
+            project["knowledge"]["rows"][0]["kind"] = "other"  # as the first screen of Studio saves it
+            self.assertLessEqual(names, set(goods(project, npc)))
+            _, checker = character(project, npc)
+            for line in lies:
+                self.assertFalse(checker(line, Context(language=lang)).ok, line)
+            for line in fine:
+                self.assertTrue(checker(line, Context(language=lang)).ok, line)
+
 if __name__ == "__main__":
     unittest.main()
