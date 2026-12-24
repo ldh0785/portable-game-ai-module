@@ -1,6 +1,6 @@
 # Portable Game AI
 
-**[한국어](#portable-game-ai) · [English](#english)** · 현재 버전 / Version **v0.12.0 (베타 후보 / beta candidate)** · [변경 기록 / Changelog](CHANGELOG.md)
+**[한국어](#portable-game-ai) · [English](#english)** · 현재 버전 / Version **v0.12.0 (베타 / beta)** · [변경 기록 / Changelog](CHANGELOG.md)
 
 게임 속 NPC가 플레이어와 대화하고, 들은 말을 기억하고, 제 성격대로 말하게 해 주는 모듈입니다. 챗봇, 동료, 자율 플레이어, 상인에도 쓸 수 있습니다.
 
@@ -522,6 +522,15 @@ NPC 설정의 페르소나 정리에서 메모와 텍스트 파일을 성격, �
 |---|---|
 | [처음부터 따라 하기](docs/GUIDE_KO.md) | 그림을 보며 NPC를 만들어 게임에 붙이기 |
 | [전문가용 안내](docs/STUDIO_KO.md) | 화면별 기능 설명 |
+
+## 문제 알리기
+
+아직 베타라서 플레이어의 말을 잘못 알아들을 때가 있습니다. [문제 알리기](https://github.com/ldh0785/portable-game-ai-module/issues/new/choose)에 다음을 적어 주세요.
+
+- 플레이어가 한 말과 NPC의 대답, 기대한 대답
+- 쓴 모델과 게임 엔진, 오류가 났다면 그 내용
+
+누구나 볼 수 있는 곳이니 API 키와 개인정보는 지우고 올려 주세요.
 
 ## English
 
@@ -1045,3 +1054,12 @@ The advanced screens are in Korean; the [English guide](docs/STUDIO.md) explains
 |---|---|
 | [Step-by-step guide](docs/GUIDE.md) | Create a character and connect it to your game, with pictures |
 | [Expert guide](docs/STUDIO.md) | Every screen explained |
+
+### Reporting a problem
+
+This is a beta, so it sometimes misreads what a player says. Please [open an issue](https://github.com/ldh0785/portable-game-ai-module/issues/new/choose) with:
+
+- what the player said, what the NPC answered and what you expected
+- the model and game engine you use, and the error text if there was one
+
+Issues are public, so remove API keys and personal details first.

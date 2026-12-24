@@ -94,7 +94,7 @@
 - English game facts are matched by their own words, not "is", "in" or "my": 32→38 of 40 unseen questions, none asked back (was 6). A right fact is no longer replaced by the player's record.
 - Reads slightly different answer formats and asks once more when one is malformed; keeps the player's own spelling of numbers; hides broken characters and model names; `doctor` rates a model's memory reading; questions about the character no longer get the player's story; reworded questions find the game's facts, including one-syllable Korean items; a full Luanti shopkeeper example. Known gap: a remark that merely mentions a topic may still draw the related fact.
 
-## v0.12.0 — 2026-12-23 (베타 후보 / beta candidate)
+## v0.12.0 — 2026-12-23 (베타 / beta)
 
 - 기억하는 대화를 `/talk`에 내장: `--fields`(또는 `Live(fields=)`)만 적으면 분류·검색·답 확인까지 서버가 하고, 저장은 `POST /memory`로 승인합니다(`--save ask|auto|off`). C# `LiveClient.Memory`, Node `memory()`, Luanti 예제 포함.
 - 기억·이야기 규칙 보강: 한 글자 항목 이름("키"와 "키우는"), 한글로 말한 수, "소원"처럼 바람을 뜻하는 항목, "다시 바뀌었다"는 정정 줄과 앞줄 연결, 생각만 한 변경, 잠깐의 상태("지금 버스 안").
