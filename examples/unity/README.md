@@ -47,7 +47,7 @@ This is real footage of a build made with Unity 6.3. The panel on the right show
 
 ### Run it
 
-1. Start the module from the repository folder. Prepare a model as in [Start in three minutes](../../README.md#start-in-three-minutes); without one the NPCs still act by their rules.
+1. Start the module from the repository folder. Prepare a model as in [Start in three minutes](../../README.en.md#start-in-three-minutes); without one the NPCs still act by their rules.
 
    ```sh
    python -m game_ai.play examples/luanti_behavior/village.en.json

@@ -4,7 +4,7 @@
 
 A [shared module](../game_ai) that runs on the Python 3.10+ standard library. It supplies rules for choosing the next action (moving, talking, trading and more) and the steps to connect them to a server. Characters, physics, UI, rewards and dungeon rules remain the game server's job.
 
-If you only want NPCs that talk, [Start in three minutes](../README.md#start-in-three-minutes) is the easiest way. This guide is for connecting from your own server, or adding actions and trade.
+If you only want NPCs that talk, [Start in three minutes](../README.en.md#start-in-three-minutes) is the easiest way. This guide is for connecting from your own server, or adding actions and trade.
 
 ## Try it first
 

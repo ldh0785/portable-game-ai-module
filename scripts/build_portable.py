@@ -21,6 +21,7 @@ for suffix in ["zip", "pyz"]:
             "examples/trading/demo.py",
             "game_ai/sample.jsonl",
             "README.md",
+            "README.en.md",
             "CHANGELOG.md",
             *(p.relative_to(base).as_posix() for p in sorted((base / "docs").glob("*.md"))),
             "docs/images/CREDITS.md",

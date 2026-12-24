@@ -167,7 +167,7 @@ On sentences not used during development, 95% of one-time orders and ordinary li
    secure.http_mods = game_ai_behavior
    ```
 
-3. Start the module from the repository folder. It handles both talk and actions. Prepare a model as in [Start in three minutes](../../README.md#start-in-three-minutes); without one the NPCs still act by their rules.
+3. Start the module from the repository folder. It handles both talk and actions. Prepare a model as in [Start in three minutes](../../README.en.md#start-in-three-minutes); without one the NPCs still act by their rules.
 
    ```sh
    python -m game_ai.play examples/luanti_behavior/village.en.json

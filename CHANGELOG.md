@@ -15,6 +15,7 @@
 - [측정 결과와 한계](docs/RESULTS_KO.md)를 새로 썼습니다. 동시에 말하는 100명까지의 답 시간, 모델과 모듈이 멈췄을 때, 속이려는 말 160번과 천천히 유도하는 대화 40개, 출력 검사가 놓치는 비율, 게임에 붙여 본 기록을 넣었습니다.
 - 고침: 요청에 아주 큰 숫자가 들어오면 JSON 줄 연결(`game_ai.bridge`)이 꺼지고 HTTP 답이 끊기던 것. 이제 `invalid_value`로 답합니다. 보내다 만 HTTP 요청은 90초 뒤 끊습니다.
 - 프로젝트 파일로 켜면 가격표와 상품에 적은 물건 이름을 출력 검사가 압니다. "횃불을 드렸어요"처럼 게임 물건을 줬다는 거짓말을 전에는 놓쳤습니다.
+- README를 한국어와 [영어](README.en.md)로 나누고 처음 쓰는 순서로 줄였습니다. 코드에서 부르기, 내부 구조, 고급 기능은 [개발자 참고](docs/DEVELOPER_KO.md)로 옮겼습니다.
 - 배포 묶음(`dist/`)에 README와 빠져 있던 설명을 넣었습니다.
 - 고침: 모델이 답 없이 멈추면 NPC가 1분 넘게 말을 못 하던 것. 이제 `game_ai.play`는 25초 뒤 모를 때 하는 말을 하고(`--timeout`으로 변경), 모델이 돌아오면 약 3초 안에 정상으로 답합니다.
 - 고침: 설명의 실행 결과에 옛 버전 번호가 남아 있고, 예시에 곧 종료될 온라인 모델 이름이 있던 것.
@@ -31,12 +32,13 @@
 - Added a [project file you can run right away](examples/npc/my-game.en.json). The README now starts with the module and introduces Studio as a separate tool.
 - Fixed: when loading a model took longer than the time limit, Ollama started over forever. The model is now loaded at startup, and a slow load is waited for.
 - Fixed: `--no-think` had no effect on Ollama, so details about the player were often missed (test lines read: 3/9 → 9/9). A missing Ollama model now comes with the command to download it.
-- Studio loads an Ollama model ahead of the first line and says so, and no longer puts the folder of a llama.cpp model into the file for release. The README explains [running llama.cpp yourself](README.md#running-llamacpp-yourself).
+- Studio loads an Ollama model ahead of the first line and says so, and no longer puts the folder of a llama.cpp model into the file for release. The README explains [running llama.cpp yourself](README.en.md#running-llamacpp-yourself).
 - Added an example of [NPCs that act on what happens](examples/luanti_behavior/README.md#english), with recordings that show the situation, the decision and the result side by side.
 - Added a companion NPC for [Unity 6](examples/unity/README.md#english) and [Godot 4](examples/godot/README.md#english) that you can start right away. The connection code that Studio writes for both has now been run in the real engines.
 - Added [Measurements and limits](docs/RESULTS.md): answer times for up to 100 people talking at once, what happens when the model or the module stops, 160 attempts to trick a character and 40 dialogues of slow persuasion, how much the output check misses, and the games it has been connected to.
 - Fixed: a huge number in a request could end the JSON-lines connection (`game_ai.bridge`) or cut off an HTTP answer. It now gets `invalid_value`. An HTTP request that stops halfway is closed after 90 seconds.
 - With a project file, the output check now knows the goods in your price list and products. In Korean it used to miss false claims about a game's own items, such as "I gave you the torch".
+- The README is now split into Korean and [English](README.en.md), shorter and in the order a newcomer needs. Calling it from code, the inner structure and advanced features moved to the [developer reference](docs/DEVELOPER.md).
 - The packages in `dist/` now include the README and guides that were missing.
 - Fixed: when the model hung, a character could stay silent for over a minute. `game_ai.play` now uses the fallback line after 25 seconds (change it with `--timeout`) and answers normally about 3 seconds after the model returns.
 - Fixed: sample output labelled with an old version, and examples naming online models that are being retired.
