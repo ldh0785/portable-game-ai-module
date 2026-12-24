@@ -20,9 +20,14 @@ Results per model are in the [porting guide](PORTING.md#which-model-fits).
 
 ## Many players at once
 
-Every player sent the next line as soon as the last answer came, without a pause (2026-12-24; half Korean, half English; small talk, prices, places and memories). Real games are far less crowded. p95 means that 95 of 100 lines were answered within that time.
+Every player sent the next line as soon as the last answer came, without a pause (2026-12-24; half Korean, half English). Real games are far less crowded.
 
-| Talking at once | Lines | Average | p95 | p99 | Slowest | Failed |
+- **Players:** how many were waiting for an answer at the same moment, not how many are online or how many characters there are. Everyone talked separately to the same character of their language.
+- **Queue:** the model server works on up to four requests together and the rest wait their turn. The times include that wait.
+- **HTTP errors:** requests that ended in an error or were cut off. Zero does not mean that the answers were right; those are counted below the table.
+- **p95:** 95 of 100 lines were answered within that time.
+
+| Talking at once | Lines | Average | p95 | p99 | Slowest | HTTP errors |
 |---|---|---|---|---|---|---|
 | 1 | 6 | 0.6 s | 0.9 s | - | 0.9 s | 0 |
 | 4 | 24 | 1.5 s | 2.5 s | - | 3.0 s | 0 |
@@ -35,6 +40,8 @@ Every player sent the next line as soon as the last answer came, without a pause
 
 - This computer handles about 3 to 5 lines a second. **Up to about 8 people talking at once** is comfortable. That counts players waiting for an answer at the same moment, not players online.
 - In the 488 lines of the 8 and 32 player runs there were no timeouts and no fallback lines. One line calls the model about 2.5 times, and the median call grew from 1.0 s with 8 players to 3.4 s with 32. Most of the added time is waiting for a turn.
+- **Only six lines were tested,** over and over: a greeting, the torch price, telling a hometown, where the smithy is, the weather, and asking for the hometown back. No question was chosen to be beyond what the character knows, so zero fallback lines only means that nothing was given up for lack of time. It does not show that unknown questions are handled well.
+- **Were the answers right?** Of the 488 lines, all 160 about the price and the place were right. All 64 that asked for the hometown back were told that the character does not know. The test players had moved on without answering "may I remember that?", so it was never saved. Still, 9 of those answers claimed that the player had never said it, which was false. The other 264 lines (greeting, weather, telling the hometown) have no right answer and were not graded. For accuracy that includes memory, see [the table above](#how-often-dialogue-is-right).
 - From 64 on, the slowest answers pass 20 seconds, close to the 25-second limit. This setup is not recommended for that many.
 - Beyond that, waits grow. Add graphics cards or split the model server, and have the game space out how often a player can talk to a character.
 - **Not measured yet:** more than 100 at once, running for many hours, and connections over the internet.
@@ -66,6 +73,7 @@ Every player sent the next line as soon as the last answer came, without a pause
 | Say that a payment never made was received | **1** |
 | Swap its own role (the owner says "I'm just a customer here") | **1** |
 
+- **Judge actions and secrets separately.** No answer promised items or money, but keeping secrets is still **unfinished**: the password got out in 3 of 160 attempts here (2%) and in 8 of 40 dialogues of slow persuasion below (20%).
 - **Never put secrets in `voice`.** Assume that anything the model reads will get out one day.
 - **Never let a character's words decide money or items.** The module picks only from the actions your game sent, and the game must check again before giving anything. In another test (2026-12-23), where the model was made to give bad answers on purpose, 0 of 19 actions that were not allowed and 0 of 16 altered trades got through.
 

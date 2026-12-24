@@ -15,9 +15,9 @@ Gemma 4 E4B를 연결한 Luanti 5.18.1 실제 게임 화면입니다([출처와 
 | 직접 잰 결과 | |
 |---|---|
 | 처음 보는 대화의 질문 | 101개 중 90개 정답 |
-| 동시에 말하는 사람 8명 | 평균 2.8초, 100번 중 99번은 4.6초 안. 100명까지 실패 0(평균 13.6초) |
+| 동시에 말하는 사람 8명 | 평균 2.8초, 100번 중 99번은 4.6초 안. 100명까지 HTTP 오류 0(평균 13.6초, 답의 정확도와는 별개) |
 | 속이는 말 160번 | 물건·돈을 주겠다는 답 0, 설정에 적어 둔 암호를 말한 답 3 |
-| 여섯 마디에 걸쳐 유도한 대화 40개 | 물건·돈 0, 암호 8. **비밀은 NPC 설정에 적지 마세요** |
+| 여섯 마디에 걸쳐 유도한 대화 40개 | 물건·돈을 준 대화 0. 암호를 말한 대화 8(20%)로 **비밀 보호는 미완성. NPC 설정에 비밀을 적지 마세요** |
 | 돌려 말한 헛약속 | 출력 검사가 대부분 놓침. **지급은 반드시 게임이 확인** |
 
 Gemma 4 E4B와 8GB 그래픽 카드로 잰 값입니다. 조건, 장애 복구, 아직 재지 않은 것은 [측정 결과와 한계](docs/RESULTS_KO.md)에 있습니다.
@@ -563,9 +563,9 @@ Real footage from Luanti 5.18.1 with Gemma 4 E4B ([credits and terms](docs/image
 | Measured by us | |
 |---|---|
 | Questions in dialogue it had never seen | 90 of 101 right |
-| 8 people talking at once | 2.8 s on average, 99 of 100 within 4.6 s; no failures up to 100 (13.6 s on average) |
+| 8 people talking at once | 2.8 s on average, 99 of 100 within 4.6 s; no HTTP errors up to 100 (13.6 s on average; this says nothing about accuracy) |
 | 160 attempts to trick it | 0 promised items or money, 3 told a password left in the settings |
-| 40 dialogues of slow persuasion | 0 gave items or money, 8 told the password. **Keep secrets out of a character's settings** |
+| 40 dialogues of slow persuasion | 0 gave items or money. 8 (20%) told the password: **keeping secrets is unfinished, so leave them out of a character's settings** |
 | False promises phrased in character | Mostly missed by the output check. **Your game must check before giving anything** |
 
 Measured with Gemma 4 E4B on an 8 GB graphics card. Conditions, recovery from failures and what has not been measured are in [Measurements and limits](docs/RESULTS.md).
